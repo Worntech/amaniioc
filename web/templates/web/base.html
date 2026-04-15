@@ -1,0 +1,953 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% comment %} <title>{% block title %}AMANI IOC HMS{% endblock %}</title> {% endcomment %}
+    <title>
+    {% block title %}
+        {% if hospital_profile %}
+        {{ hospital_profile.short_name|default:hospital_profile.name }}
+        {% else %}
+        AMANI IOC HMS
+        {% endif %}
+    {% endblock %}
+    </title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Custom CSS (optional static file) -->
+    {# <link rel="stylesheet" href="{% static 'css/hms.css' %}"> #}
+
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #f3f4f6;
+            overflow: hidden; /* body isi-scroll, tunascroll ndani ya columns */
+        }
+
+        main{
+            min-width: 0;
+            overflow-x: auto;    /* optional but helpful */
+        }
+
+        #wrapper {
+            min-height: 100vh;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #0f172a; /* dark navy */
+            display: flex;
+            flex-direction: column;
+            height: 100vh;     /* ifunge full screen height */
+            overflow: hidden;  /* scroll itakuwa ndani ya menu area */
+
+            min-width: 260px;
+            max-width: 260px;
+            flex: 0 0 260px;     /* IMPORTANT: lock width */
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            background: #020617;
+        }
+
+        /* Sidebar texts */
+        .sidebar-subtitle {
+            color: rgba(209,213,219,0.9); /* light grey, inaonekana juu ya dark bg */
+            font-size: 0.78rem;
+        }
+
+        .sidebar-section-label {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+        }
+
+        .sidebar-role-text {
+            font-size: 0.75rem;
+            color: rgba(148,163,184,0.95);
+        }
+
+        .sidebar .list-group-item {
+            background: transparent;
+            border: none;
+            color: #cbd5f5;
+            font-size: 0.92rem;
+            padding: 0.65rem 1.1rem;
+        }
+
+        .sidebar .list-group-item i {
+            width: 18px;
+        }
+
+        .sidebar .list-group-item.active,
+        .sidebar .list-group-item:hover {
+            background: #1d283a;
+            color: #fff;
+        }
+
+        /* Hii div ya menu ndiyo itakua na scroll yake pekee */
+        .sidebar-menu-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .content-wrapper {
+            background: #f3f4f6;
+            max-height: 100vh;
+            overflow-y: auto; /* content nao uscroll kivyake */
+            display: flex;
+            flex-direction: column;
+
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #0f172a;
+            color: #e5e7eb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-soft-success {
+            background: rgba(22, 163, 74, 0.15);
+            color: #16a34a;
+        }
+
+        .badge-soft-danger {
+            background: rgba(220, 38, 38, 0.12);
+            color: #b91c1c;
+        }
+
+        .card-stat {
+            border: none;
+            border-radius: 1rem;
+        }
+
+        .card-stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .card-stat-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #6b7280;
+        }
+
+        .card-stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* Submenu styles */
+        .submenu .list-group-item {
+            padding-left: 2.1rem;
+            font-size: 0.84rem;
+        }
+
+        .menu-toggle .chevron {
+            margin-left: auto;
+            font-size: 0.65rem;
+            opacity: 0.6;
+            transition: transform 0.2s ease;
+        }
+
+        .menu-toggle.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body>
+
+<div id="wrapper" class="d-flex">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar" class="sidebar text-white">
+
+        <div class="sidebar-header px-3 py-3 border-bottom border-secondary">
+            <div class="d-flex align-items-center">
+
+                <div class="me-2">
+                    {% if hospital_profile and hospital_profile.logo %}
+                        <img src="{{ hospital_profile.logo.url }}"
+                            alt="Hospital Logo"
+                            class="rounded"
+                            style="width:34px;height:34px;object-fit:cover;border:1px solid rgba(255,255,255,.15);">
+                    {% else %}
+                        <i class="fa-solid fa-hospital fa-lg text-primary"></i>
+                    {% endif %}
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">
+                        {% if hospital_profile %}
+                            {{ hospital_profile.short_name|default:hospital_profile.name }}
+                        {% else %}
+                            AMANI IOC HMS
+                        {% endif %}
+                    </div>
+                    <small class="sidebar-subtitle">
+                        {% if hospital_profile and hospital_profile.slogan %}
+                            {{ hospital_profile.slogan }}
+                        {% else %}
+                            Hospital Management System
+                        {% endif %}
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- MENU AREA with own scroll -->
+        <div class="sidebar-menu-container">
+            <div class="list-group list-group-flush mt-2 sidebar-menu">
+
+                <div class="px-3 pt-2 pb-1 sidebar-section-label">
+                    Core
+                </div>
+
+                <!-- DASHBOARD -->
+                <a href="{% url 'web:home' %}"
+                   class="list-group-item list-group-item-action d-flex align-items-center active">
+                    <i class="fa-solid fa-gauge-high me-2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- PATIENTS DROPDOWN -->
+                {% if perms.web.patient_list or perms.web.patient_create or perms.web.patient_update or perms.web.patient_delete or perms.web.view_patient or perms.web.add_patient or perms.web.change_patient or perms.web.delete_patient %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuPatients"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuPatients">
+                    <i class="fa-solid fa-user-injured me-2"></i>
+                    <span>Patients</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuPatients" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.patient_list or perms.web.view_patient %}
+                    <a href="{% url 'web:patient_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Patient List</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.patient_create or perms.web.add_patient %}
+                    <a href="{% url 'web:patient_create' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Register New Patient</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.patient_list or perms.web.view_patient %}
+                    <a href="{% url 'web:patient_list' %}?status=ACTIVE"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Active Patients</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- OPD / CLINICS DROPDOWN -->
+                {% if perms.web.clinic_list or perms.web.view_clinic or perms.web.visit_register or perms.web.opd_visit_list or perms.web.view_opdvisit or perms.web.add_opdvisit %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuOpd"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuOpd">
+                    <i class="fa-solid fa-stethoscope me-2"></i>
+                    <span>OPD / Clinics</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuOpd" data-bs-parent=".sidebar-menu">
+                    {% comment %} {% if perms.web.clinic_list or perms.web.view_clinic %}
+                    <a href="{% url 'web:clinic_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Clinics overview</span>
+                    </a>
+                    {% endif %} {% endcomment %}
+
+                    {% if perms.web.visit_register or perms.web.add_opdvisit %}
+                    <a href="{% url 'web:visit_register' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Register new visit</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.opd_visit_list or perms.web.view_opdvisit %}
+                    <a href="{% url 'web:opd_visit_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>OPD visit List</span>
+                    </a>
+                    {% comment %} <a href="#"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>OPD statistics (coming)</span>
+                    </a> {% endcomment %}
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% comment %} <!-- IPD / WARDS DROPDOWN -->
+                {% if perms.web.ward_list or perms.web.view_ward or perms.web.admission_list or perms.web.view_admission or perms.web.admission_discharged_list %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuIpd"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuIpd">
+                    <i class="fa-solid fa-bed-pulse me-2"></i>
+                    <span>IPD / Wards</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+
+                <div class="collapse submenu" id="menuIpd" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.ward_list or perms.web.view_ward %}
+                    <!-- Wards & Beds list -->
+                    <a href="{% url 'web:ward_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Wards & Beds</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.admission_list or perms.web.view_admission %}
+                    <!-- Admitted patients (active admissions) -->
+                    <a href="{% url 'web:admission_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Admitted patients</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.admission_discharged_list %}
+                    <!-- Discharged patients -->
+                    <a href="{% url 'web:admission_discharged_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Discharged patients</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %} {% endcomment %}
+
+                {% comment %} <!-- THEATRE & SURGERY DROPDOWN -->
+                {% if perms.web.surgery_order_list or perms.web.view_surgeryorder or perms.web.surgery_procedure_list or perms.web.view_surgeryprocedure %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                data-bs-toggle="collapse"
+                href="#menuSurgery"
+                role="button"
+                aria-expanded="false"
+                aria-controls="menuSurgery">
+                    <i class="fa-solid fa-scissors me-2"></i>
+                    <span>Theatre &amp; Surgery</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuSurgery" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.surgery_order_list or perms.web.view_surgeryorder %}
+                    <a href="{% url 'web:surgery_order_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Surgery orders</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.surgery_procedure_list or perms.web.view_surgeryprocedure %}
+                    <a href="{% url 'web:surgery_procedure_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Surgery procedures</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %} {% endcomment %}
+
+                <!-- LABORATORY -->
+                {% if perms.web.lab_order_list or perms.web.view_laborder or perms.web.lab_test_list or perms.web.view_labtest %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuLab"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuLab">
+                    <i class="fa-solid fa-flask-vial me-2"></i>
+                    <span>Laboratory</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuLab" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.lab_order_list or perms.web.view_laborder %}
+                    <a href="{% url 'web:lab_order_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Lab orders</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.lab_test_list or perms.web.view_labtest %}
+                    <a href="{% url 'web:lab_test_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Test catalog</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% comment %} <!-- IMAGING DROPDOWN -->
+                {% if perms.web.imaging_test_list or perms.web.view_imagingtest or perms.web.imaging_worklist or perms.web.view_imagingorder %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuImaging"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuImaging">
+                    <i class="fa-solid fa-x-ray me-2"></i>
+                    <span>Imaging (X-ray, US)</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuImaging" data-bs-parent=".sidebar-menu">
+
+                    {% if perms.web.imaging_worklist or perms.web.view_imagingorder %}
+                    <a href="#"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Pending Imaging Orders</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.imaging_test_list or perms.web.view_imagingtest %}
+                    <!-- IMAGING / RADIOLOGY -->
+                    <a class="list-group-item list-group-item-action d-flex align-items-center"
+                       href="{% url 'web:imaging_test_list' %}">
+                        <i class="fa-solid fa-x-ray me-2"></i>
+                        <span>Imaging tests</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.imaging_worklist or perms.web.view_imagingorder %}
+                    <a class="list-group-item list-group-item-action d-flex align-items-center"
+                       href="{% url 'web:imaging_worklist' %}">
+                        <i class="fa-solid fa-x-ray me-2"></i>
+                        <span>Imaging / Radiology</span>
+                    </a>
+                    <a href="#"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Imaging Reports</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %} {% endcomment %}
+
+                <!-- PHARMACY & STORE DROPDOWN -->
+                {% if perms.web.pharmacy_dashboard or perms.web.prescription_queue or perms.web.drug_list or perms.web.view_drug or perms.web.store_list or perms.web.view_store %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuPharmacy"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuPharmacy">
+                    <i class="fa-solid fa-prescription-bottle-medical me-2"></i>
+                    <span>Pharmacy & Store</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuPharmacy" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.pharmacy_dashboard %}
+                    <a href="{% url 'web:pharmacy_dashboard' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Dashboard</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.prescription_queue %}
+                    <a href="{% url 'web:prescription_queue' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Dispensing queue</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.drug_list or perms.web.view_drug %}
+                    <a href="{% url 'web:drug_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Drug catalogue</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.store_list or perms.web.view_store %}
+                    <a href="{% url 'web:store_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Stores & stock</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- BILLING & PAYMENTS DROPDOWN -->
+                {% if perms.web.billing_dashboard or perms.web.billing_report or perms.web.invoice_list or perms.web.view_invoice or perms.web.billing_today_invoices or perms.web.billing_cash_payments or perms.web.billing_insurance_payments %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuBilling"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuBilling">
+                    <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+                    <span>Billing & Payments</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+
+                <div class="collapse submenu" id="menuBilling" data-bs-parent=".sidebar-menu">
+
+                    {% if perms.web.billing_dashboard %}
+                    <!-- Billing dashboard (overview) -->
+                    <a href="{% url 'web:billing_dashboard' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Billing dashboard</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.billing_today_invoices %}
+                    <!-- Today's invoices -->
+                    <a href="{% url 'web:billing_today_invoices' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Today's Invoices</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.billing_cash_payments %}
+                    <!-- Cash payments -->
+                    <a href="{% url 'web:billing_cash_payments' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Cash Payments</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.billing_insurance_payments %}
+                    <!-- Insurance payments -->
+                    <a href="{% url 'web:billing_insurance_payments' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Insurance Payments</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.invoice_list or perms.web.view_invoice %}
+                    <!-- Optional: All invoices + Reports -->
+                    <a href="{% url 'web:invoice_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>All Invoices</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.billing_report %}
+                    <a href="{% url 'web:billing_report' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Reports</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- INSURANCE & CLAIMS DROPDOWN -->
+                {% if perms.web.insurance_provider_list or perms.web.view_insuranceprovider or perms.web.claim_pending_list or perms.web.claim_history_list or perms.web.view_claim %}
+                {% with current=request.resolver_match.url_name %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle {% if current in 'insurance_provider_list insurance_provider_create insurance_provider_update claim_pending_list claim_history_list claim_detail' %}{% else %}collapsed{% endif %}"
+                data-bs-toggle="collapse"
+                href="#menuInsurance"
+                role="button"
+                aria-expanded="{% if current in 'insurance_provider_list insurance_provider_create insurance_provider_update claim_pending_list claim_history_list claim_detail' %}true{% else %}false{% endif %}"
+                aria-controls="menuInsurance">
+                    <i class="fa-solid fa-id-card-clip me-2"></i>
+                    <span>Insurance &amp; Claims</span>
+                    <i class="fa-solid fa-chevron-down chevron ms-auto"></i>
+                </a>
+
+                <div class="collapse submenu {% if current in 'insurance_provider_list insurance_provider_create insurance_provider_update claim_pending_list claim_history_list claim_detail' %}show{% endif %}"
+                    id="menuInsurance"
+                    data-bs-parent=".sidebar-menu">
+
+                    {% if perms.web.insurance_provider_list or perms.web.view_insuranceprovider %}
+                    <a href="{% url 'web:insurance_provider_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center {% if current in 'insurance_provider_list insurance_provider_create insurance_provider_update' %}active{% endif %}">
+                        <span>Insurance Providers</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.claim_pending_list %}
+                    <a href="{% url 'web:claim_pending_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center {% if current == 'claim_pending_list' %}active{% endif %}">
+                        <span>Pending Claims</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.claim_history_list %}
+                    <a href="{% url 'web:claim_history_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center {% if current == 'claim_history_list' %}active{% endif %}">
+                        <span>Claims History</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endwith %}
+                {% endif %}
+
+                <!-- ADMIN SECTION -->
+                {% if perms.web.staff_list or perms.web.staff_create or perms.web.view_staff or perms.web.add_staff or perms.auth.view_group or perms.auth.view_permission or perms.web.patient_report or perms.web.billing_report or perms.web.inventory_report or perms.web.opd_report or perms.web.ipd_report or perms.web.lab_report or perms.web.imaging_report or perms.web.pharmacy_report or perms.web.surgery_report or perms.web.insurance_report or perms.web.hospital_profile or perms.web.department_list or perms.web.system_preferences %}
+                <div class="px-3 pt-3 pb-1 sidebar-section-label">
+                    Administration
+                </div>
+                {% endif %}
+
+                <!-- STAFF & ROLES DROPDOWN -->
+                {% if perms.web.staff_list or perms.web.staff_create or perms.web.view_staff or perms.web.add_staff %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                   data-bs-toggle="collapse"
+                   href="#menuStaff"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="menuStaff">
+                    <i class="fa-solid fa-users-gear me-2"></i>
+                    <span>Staff & Roles</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+                <div class="collapse submenu" id="menuStaff" data-bs-parent=".sidebar-menu">
+                    {% if perms.web.staff_list or perms.web.view_staff %}
+                    <a href="{% url 'web:staff_list' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Staff List</span>
+                    </a>
+                    {% endif %}
+                    {% if perms.web.staff_create or perms.web.add_staff %}
+                    <a href="{% url 'web:staff_create' %}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <span>Add Staff Member</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- REPORTS & ANALYTICS (Sidebar) -->
+                {% if perms.web.patient_report or perms.web.billing_report or perms.web.inventory_report or perms.web.opd_report or perms.web.ipd_report or perms.web.lab_report or perms.web.imaging_report or perms.web.pharmacy_report or perms.web.surgery_report or perms.web.insurance_report %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                data-bs-toggle="collapse"
+                href="#menuReports"
+                role="button"
+                aria-expanded="false"
+                aria-controls="menuReports">
+                    <i class="fa-solid fa-chart-line me-2"></i>
+                    <span>Reports & Analytics</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </a>
+
+                <div class="collapse submenu" id="menuReports" data-bs-parent=".sidebar-menu">
+
+                    {% if perms.web.patient_report %}
+                    <!-- 1) PATIENT REPORTS -->
+                    <a href="{% url 'web:patient_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-user-injured me-2"></i>
+                        <span>Patient Reports</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.billing_report %}
+                    <!-- 2) REVENUE / BILLING REPORTS -->
+                    <a href="{% url 'web:billing_report' %}?period=day"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+                        <span>Revenue Reports</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.inventory_report %}
+                    <!-- 3) PHARMACY / INVENTORY REPORTS -->
+                    <a href="{% url 'web:inventory_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-boxes-stacked me-2"></i>
+                        <span>Inventory Reports</span>
+                    </a>
+                    {% endif %}
+
+                    <div class="px-3 pt-2 pb-1 text-uppercase small text-muted" style="font-size: .72rem;">
+                        More Reports
+                    </div>
+
+                    {% if perms.web.opd_report %}
+                    <a href="{% url 'web:opd_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-stethoscope me-2"></i>
+                        <span>OPD Visits Report</span>
+                    </a>
+                    {% endif %}
+
+                    {% comment %} {% if perms.web.ipd_report %}
+                    <a href="{% url 'web:ipd_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-bed-pulse me-2"></i>
+                        <span>IPD Admissions Report</span>
+                    </a>
+                    {% endif %} {% endcomment %}
+
+                    {% if perms.web.lab_report %}
+                    <a href="{% url 'web:lab_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-vials me-2"></i>
+                        <span>Laboratory Report</span>
+                    </a>
+                    {% endif %}
+
+                    {% comment %} {% if perms.web.imaging_report %}
+                    <a href="{% url 'web:imaging_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-x-ray me-2"></i>
+                        <span>Imaging Report</span>
+                    </a>
+                    {% endif %} {% endcomment %}
+
+                    {% if perms.web.pharmacy_report %}
+                    <a href="{% url 'web:pharmacy_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-pills me-2"></i>
+                        <span>Pharmacy Report</span>
+                    </a>
+                    {% endif %}
+
+                    {% comment %} {% if perms.web.surgery_report %}
+                    <a href="{% url 'web:surgery_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-user-doctor me-2"></i>
+                        <span>Surgery / Theatre Report</span>
+                    </a>
+                    {% endif %} {% endcomment %}
+
+                    {% if perms.web.insurance_report %}
+                    <a href="{% url 'web:insurance_report' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-id-card-clip me-2"></i>
+                        <span>Insurance & Claims Report</span>
+                    </a>
+                    {% endif %}
+
+                </div>
+                {% endif %}
+
+                <!-- SYSTEM SETTINGS -->
+                {% if perms.web.hospital_profile or perms.web.department_list or perms.web.system_preferences or perms.auth.view_group or perms.auth.view_permission or perms.auth.add_group or perms.auth.change_group %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center menu-toggle collapsed"
+                data-bs-toggle="collapse"
+                href="#menuSettings"
+                role="button"
+                aria-expanded="false"
+                aria-controls="menuSettings">
+                    <i class="fa-solid fa-gear me-2"></i>
+                    <span>System Settings</span>
+                    <i class="fa-solid fa-chevron-down chevron ms-auto"></i>
+                </a>
+
+                <div class="collapse submenu" id="menuSettings" data-bs-parent=".sidebar-menu">
+
+                    {% if perms.web.hospital_profile %}
+                    <a href="{% url 'web:hospital_profile' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-hospital me-2"></i>
+                        <span>Hospital Profile</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.department_list %}
+                    <a href="{% url 'web:department_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-sitemap me-2"></i>
+                        <span>Departments & Services</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.auth.view_group or perms.auth.view_permission or perms.auth.add_group or perms.auth.change_group %}
+                    <a href="{% url 'web:role_list' %}" class="list-group-item ...">
+                    <i class="fa-solid fa-user-shield me-2"></i>
+                    <span>Roles & Permissions</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.web.sms_center %}
+                    <a href="{% url 'web:sms_center' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-message me-2"></i>
+                        <span>SMS Center</span>
+                    </a>
+                    {% endif %}
+
+                    {% comment %} <a href="{% url 'web:role_list' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                    <i class="fa-solid fa-user-shield me-2"></i>
+                    <span>Roles & Permissions</span>
+                    </a> {% endcomment %}
+
+                    {% if perms.web.system_preferences %}
+                    <a href="{% url 'web:system_preferences' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-sliders me-2"></i>
+                        <span>System Preferences</span>
+                    </a>
+                    {% endif %}
+
+                    <!-- ABOUT DEVELOPER (NEW) -->
+                    <a href="{% url 'web:change_password' %}" class="btn btn-sm btn-outline-light list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-key me-1"></i> Change Password
+                    </a>
+                    <a href="{% url 'web:about_developer' %}"
+                    class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fa-solid fa-circle-info me-2"></i>
+                        <span>About Developer</span>
+                    </a>
+
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- FOOTER AREA OF SIDEBAR -->
+        <div class="mt-auto border-top border-secondary px-3 py-3 small">
+            <div class="d-flex align-items-center">
+                <div class="avatar-circle me-2">
+                    {% if request.user.first_name %}
+                        {{ request.user.first_name|first }}{{ request.user.last_name|first }}
+                    {% else %}
+                        {{ request.user.username|default:"AD" |slice:":2" }}
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold" style="font-size: 0.85rem;">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </div>
+                    <!-- Rangi ya role imeboreshwa hapa -->
+                    {% comment %} <div class="sidebar-role-text">
+                        System Admin
+                    </div> {% endcomment %}
+                    <div class="sidebar-role-text">
+                        {% with g=request.user.groups.first %}
+                            {{ g.name|default:"Staff" }}
+                        {% endwith %}
+                    </div>
+                </div>
+                <a href="{% url 'web:logout' %}" class="text-danger ms-2" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div id="content" class="flex-grow-1 content-wrapper">
+
+        <!-- TOP NAVBAR -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm sticky-top">
+            <div class="container-fluid">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none me-2" type="button">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+                <a class="navbar-brand d-none d-md-inline-flex align-items-center" href="{% url 'web:home' %}">
+                    <span class="me-2 rounded-circle bg-primary-subtle d-inline-flex align-items-center justify-content-center" style="width:28px;height:28px;">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </span>
+                    <span class="fw-semibold">Dashboard</span>
+                </a>
+
+                <form class="d-none d-md-flex ms-3 flex-grow-1" role="search">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                        </span>
+                        <input class="form-control border-start-0" type="search"
+                               placeholder="Search patient, file or receipt number..." aria-label="Search">
+                    </div>
+                </form>
+
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2 d-none d-md-block">
+                        <span class="badge rounded-pill badge-soft-success">
+                            <i class="fa-solid fa-circle-dot me-1"></i> System Online
+                        </span>
+                    </li>
+                    <li class="nav-item dropdown me-2">
+                        <a class="nav-link position-relative" href="#" role="button">
+                            <i class="fa-regular fa-bell"></i>
+                            {% comment %} <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                3
+                            </span> {% endcomment %}
+                        </a>
+                    </li>
+                    <li class="nav-item d-md-none">
+                        <a class="nav-link" href="#">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- PAGE CONTENT -->
+        <main class="flex-grow-1 p-3 p-md-4">
+
+            {% if messages %}
+                <div class="mb-2">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="bg-white text-center py-2 small border-top text-muted">
+            &copy; {{ current_year|default:2025 }} AMANI IOC. All rights reserved.
+        </footer>
+    </div>
+
+</div>
+
+<!-- JS (Bootstrap + Chart.js) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

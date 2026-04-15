@@ -1,0 +1,111 @@
+{% extends "web/base.html" %}
+
+{% block title %}Register OPD Visit | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ GUARD: can register visit #}
+    {% if not perms.web.visit_register %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to register OPD visits.
+        </div>
+    {% else %}
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">Register New OPD Visit</h1>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                Select a clinic to start recording the visit. Each clinic has its own custom fields and workflow.
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if clinics %}
+                <div class="row g-3">
+                    {% for clinic in clinics %}
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="border rounded-3 h-100 p-3 d-flex flex-column">
+                                <div class="d-flex align-items-start justify-content-between mb-2">
+                                    <div>
+                                        <h5 class="mb-1" style="font-size: 1rem;">
+                                            {{ clinic.name }}
+                                        </h5>
+                                        <div class="text-muted small">
+                                            Code: <span class="fw-semibold">{{ clinic.code }}</span>
+                                        </div>
+                                    </div>
+
+                                    {% if clinic.is_active %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle small">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                {% if clinic.description %}
+                                    <p class="text-muted small mb-3">
+                                        {{ clinic.description|truncatechars:180 }}
+                                    </p>
+                                {% else %}
+                                    <p class="text-muted small mb-3">
+                                        No description provided for this clinic.
+                                    </p>
+                                {% endif %}
+
+                                <div class="mt-auto d-flex justify-content-end">
+                                    {% if clinic.is_active %}
+                                        <a href="{% url 'web:opd_visit_create' clinic.pk %}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-user-plus me-1"></i>
+                                            Start visit in this clinic
+                                        </a>
+                                    {% else %}
+                                        <a href="#"
+                                           class="btn btn-sm btn-primary disabled"
+                                           tabindex="-1" aria-disabled="true"
+                                           title="This clinic is inactive">
+                                            <i class="fa-solid fa-user-plus me-1"></i>
+                                            Start visit in this clinic
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <p class="mb-1">No clinics configured yet.</p>
+                    <p class="small mb-3">
+                        Please configure at least one clinic under <strong>OPD / Clinics → Clinics overview</strong>.
+                    </p>
+
+                    {# link itself can also be guarded if you want #}
+                    {% if perms.web.clinic_list %}
+                        <a href="{% url 'web:clinic_list' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-stethoscope me-1"></i> Go to Clinics configuration
+                        </a>
+                    {% else %}
+                        <a href="#" class="btn btn-sm btn-outline-primary disabled"
+                           tabindex="-1" aria-disabled="true"
+                           title="No permission to view clinics">
+                            <i class="fa-solid fa-stethoscope me-1"></i> Go to Clinics configuration
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+

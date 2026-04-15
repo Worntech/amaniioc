@@ -1,0 +1,181 @@
+{% extends "web/base.html" %}
+{% block title %}Patient Reports | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+{% if perms.web.patient_report %}
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <div>
+      <h1 class="page-title mb-1">Patient Reports</h1>
+      <p class="text-muted mb-0" style="font-size:.9rem;">
+        Period: <strong>{{ period_label }}</strong> ({{ start_date }} → {{ end_date }})
+      </p>
+    </div>
+
+    <form method="get" class="d-flex gap-2 mt-2 mt-md-0">
+      <select name="period" class="form-select form-select-sm">
+        <option value="day" {% if period == "day" %}selected{% endif %}>Today</option>
+        <option value="week" {% if period == "week" %}selected{% endif %}>Last 7 days</option>
+        <option value="month" {% if period == "month" %}selected{% endif %}>Last 30 days</option>
+        <option value="quarter" {% if period == "quarter" %}selected{% endif %}>Last 90 days</option>
+        <option value="half" {% if period == "half" %}selected{% endif %}>Last 180 days</option>
+        <option value="year" {% if period == "year" %}selected{% endif %}>Last 12 months</option>
+      </select>
+      <button class="btn btn-sm btn-primary">Apply</button>
+    </form>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Total Patients</div>
+          <div class="fs-4 fw-bold">{{ total_patients }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">New Patients (period)</div>
+          <div class="fs-4 fw-bold">{{ new_patients }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Top Patients (last 30 days)</div>
+          <div class="fs-4 fw-bold">{{ top_patients|length }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-xl-8">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">OPD Visits Trend (Last 7 days)</h2>
+          </div>
+          <canvas id="trendChart" style="max-height:280px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h2 class="h6 mb-2">Gender Distribution</h2>
+          <ul class="list-group list-group-flush small">
+            {% for row in gender_dist %}
+              <li class="list-group-item d-flex justify-content-between">
+                <span>{{ row.gender|default:"—" }}</span>
+                <span class="fw-semibold">{{ row.count }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">No data.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 mb-2">Payer Distribution</h2>
+          <ul class="list-group list-group-flush small">
+            {% for row in payer_dist %}
+              <li class="list-group-item d-flex justify-content-between">
+                <span>{{ row.payer_type|default:"—" }}</span>
+                <span class="fw-semibold">{{ row.count }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">No data.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2 class="h6 mb-2">Top Patients by OPD Visits (Last 30 days)</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Patient</th>
+              <th class="text-end">Visits</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            {% for p in top_patients %}
+              <tr>
+                <td>
+                  {% if perms.web.patient_view %}
+                    <a class="text-decoration-none"
+                       href="{% url 'web:patient_detail' p.patient_id %}">
+                      {{ p.patient_name }}
+                    </a>
+                    <span class="text-muted">(#{{ p.patient_id }})</span>
+                  {% else %}
+                    {{ p.patient_name }} <span class="text-muted">(#{{ p.patient_id }})</span>
+                  {% endif %}
+                </td>
+                <td class="text-end fw-semibold">{{ p.visits }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="alert alert-danger">
+    You do not have permission to view patient reports.
+  </div>
+{% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if perms.web.patient_report %}
+<script>
+(function(){
+  const ctx = document.getElementById("trendChart");
+  if(!ctx) return;
+
+  const labels = {{ chart_labels|safe }};
+  const data = {{ chart_data|safe }};
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Visits",
+        data: data,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
+

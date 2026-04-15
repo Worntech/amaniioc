@@ -1,0 +1,107 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Bed | AMANI IOC HMS{% else %}Edit Bed | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {% if mode == "create" and not perms.web.bed_create %}
+        <div class="alert alert-warning small">You don't have permission to add beds.</div>
+    {% elif mode != "create" and not perms.web.bed_update %}
+        <div class="alert alert-warning small">You don't have permission to edit beds.</div>
+    {% else %}
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-7">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        {% if mode == "create" %}
+                            Add Bed – {{ ward.name }}
+                        {% else %}
+                            Edit Bed – {{ ward.name }}
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Configure an individual bed within this ward.
+                    </p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="{% url 'web:ward_detail' ward.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to ward
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small">Bed number</label>
+                                {{ form.number }}
+                                <div class="text-danger small">{{ form.number.errors }}</div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small">Label</label>
+                                {{ form.label }}
+                                <div class="text-danger small">{{ form.label.errors }}</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small">Bed type</label>
+                                {{ form.bed_type }}
+                                <div class="text-danger small">{{ form.bed_type.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Status</label>
+                                {{ form.status }}
+                                <div class="text-danger small">{{ form.status.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mt-4">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label small">
+                                        Active bed
+                                    </label>
+                                </div>
+                                <div class="text-danger small">{{ form.is_active.errors }}</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small">Notes</label>
+                                {{ form.notes }}
+                                <div class="text-danger small">{{ form.notes.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a href="{% url 'web:ward_detail' ward.pk %}" class="btn btn-outline-secondary btn-sm">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                {% if mode == "create" %}Save Bed{% else %}Update Bed{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+

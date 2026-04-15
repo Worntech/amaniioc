@@ -1,0 +1,48 @@
+{% extends "web/base.html" %}
+
+{% block title %}Deactivate Imaging Test | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {# ===== PERMISSION GATE (view page) ===== #}
+    {% if not perms.web.imaging_test_list %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to view imaging tests.
+        </div>
+    {% else %}
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Deactivate imaging test</h5>
+                <p class="card-text">
+                    Are you sure you want to deactivate
+                    <strong>{{ test.code }} – {{ test.name }}</strong>?
+                </p>
+
+                {% if not perms.web.imaging_test_update %}
+                    <div class="alert alert-danger small">
+                        You don't have permission to deactivate imaging tests.
+                    </div>
+
+                    <a href="{% url 'web:imaging_test_list' %}" class="btn btn-sm btn-outline-secondary">
+                        Back
+                    </a>
+                {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <a href="{% url 'web:imaging_test_list' %}" class="btn btn-sm btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Yes, deactivate
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,244 @@
+{% extends "web/base.html" %}
+
+{% block title %}Lab Results – Order #{{ order.pk }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ PAGE PERMISSION (VIEW / ENTER RESULTS) #}
+    {% if perms.web.lab_order_results or perms.web.lab_order_update or perms.web.lab_order_view %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11 col-xxl-10>
+
+                <!-- HEADER -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            Lab Results – Order #{{ order.pk }}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Patient: {{ order.patient }}{% if order.patient.patient_id %} · ID: {{ order.patient.patient_id }}{% endif %}
+                            {% if order.clinic %}
+                                · Clinic: {{ order.clinic.name }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        {% if perms.web.lab_order_view %}
+                            <a href="{% url 'web:lab_order_detail' order.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to order
+                            </a>
+                        {% else %}
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary disabled"
+                                    aria-disabled="true"
+                                    title="Huna ruhusa ya ku-view order details">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to order
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ✅ If user can view but can't edit results, show warning #}
+                {% if perms.web.lab_order_view and not perms.web.lab_order_results and not perms.web.lab_order_update %}
+                    <div class="alert alert-warning small">
+                        You can view this page, but you do not have permission to enter/update lab results.
+                    </div>
+                {% endif %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {{ formset.management_form }}
+
+                            {% if formset.non_form_errors %}
+                                <div class="alert alert-danger">
+                                    {{ formset.non_form_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                {% for form in formset %}
+                                    {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+
+                                    <div class="col-12">
+                                        <div class="border rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <h6 class="mb-0" style="font-size: 0.9rem;">
+                                                        {{ form.instance.test.code }} – {{ form.instance.test.name }}
+                                                    </h6>
+                                                    <p class="small text-muted mb-0">
+                                                        Sample: {{ form.instance.test.get_sample_type_display|default:"—" }}
+                                                        {% if form.instance.test.reference_range %}
+                                                            · Ref: {{ form.instance.test.reference_range }}
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <label class="form-label small mb-1">Status</label>
+
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.status }}
+                                                    {% else %}
+                                                        {{ form.status.as_hidden }}
+                                                        <input type="text"
+                                                               class="form-control form-control-sm"
+                                                               value="{{ form.instance.get_status_display|default:'—' }}"
+                                                               disabled>
+                                                    {% endif %}
+
+                                                    <div class="text-danger small">{{ form.status.errors }}</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row g-2">
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">Result value</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.result_value }}
+                                                    {% else %}
+                                                        {{ form.result_value.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.result_value|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.result_value.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label small">Unit</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.unit }}
+                                                    {% else %}
+                                                        {{ form.unit.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.unit|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.unit.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">Result flag</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.result_flag }}
+                                                    {% else %}
+                                                        {{ form.result_flag.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.get_result_flag_display|default:'—' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.result_flag.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Reference range</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.reference_range }}
+                                                    {% else %}
+                                                        {{ form.reference_range.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.reference_range|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.reference_range.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Result date/time</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.result_date }}
+                                                    {% else %}
+                                                        {{ form.result_date.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.result_date|date:'d M Y H:i'|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.result_date.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Result text (optional)</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.result_text }}
+                                                    {% else %}
+                                                        {{ form.result_text.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.result_text|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.result_text.errors }}</div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Remarks</label>
+                                                    {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                                        {{ form.remarks }}
+                                                    {% else %}
+                                                        {{ form.remarks.as_hidden }}
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="{{ form.instance.remarks|default:'' }}"
+                                                               disabled>
+                                                    {% endif %}
+                                                    <div class="text-danger small">{{ form.remarks.errors }}</div>
+                                                </div>
+                                            </div>
+
+                                            {% if form.non_field_errors %}
+                                                <div class="text-danger small mt-2">
+                                                    {{ form.non_field_errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <div class="col-12 text-center text-muted py-4">
+                                        No tests found in this order.
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if perms.web.lab_order_view %}
+                                    <a href="{% url 'web:lab_order_detail' order.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                {% endif %}
+
+                                {% if perms.web.lab_order_results or perms.web.lab_order_update %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save results
+                                    </button>
+                                {% else %}
+                                    <button type="button"
+                                            class="btn btn-primary btn-sm disabled"
+                                            aria-disabled="true"
+                                            title="Huna ruhusa ya ku-save results">
+                                        Save results
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-danger">
+            You do not have permission to access lab results entry for this order.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+

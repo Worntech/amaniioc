@@ -1,0 +1,343 @@
+{% extends "web/base.html" %}
+{% block title %}System Preferences | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {% if not perms.web.system_preferences %}
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <div>
+                <strong>Access denied.</strong>
+                You don't have permission to manage system preferences.
+            </div>
+            <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-danger">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    {% else %}
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">System Preferences</h1>
+                <p class="text-muted mb-0" style="font-size:.9rem;">
+                    Configure default system behavior, and manage system backups.
+                </p>
+            </div>
+            <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+
+        <div class="row g-3">
+            <!-- LEFT: PREFERENCES -->
+            <div class="col-12 col-xl-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Preferences</h6>
+
+                        <form method="post">
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                {% for field in form %}
+                                    {% if field.field.widget.input_type == "checkbox" %}
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                {{ field }}
+                                                <label class="form-check-label">{{ field.label }}</label>
+                                            </div>
+                                            {% for error in field.errors %}
+                                                <div class="text-danger small">{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="col-md-6">
+                                            <label class="form-label small">{{ field.label }}</label>
+                                            {{ field }}
+                                            {% for error in field.errors %}
+                                                <div class="text-danger small">{{ error }}</div>
+                                            {% endfor %}
+                                            {% if field.help_text %}
+                                                <div class="form-text small">{{ field.help_text }}</div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button class="btn btn-sm btn-primary" type="submit">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% comment %} <!-- RIGHT: CREATE BACKUP -->
+            <div class="col-12 col-xl-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Create Backup</h6>
+
+                        <div class="alert alert-info small">
+                            <strong>Backup types:</strong><br>
+                            JSON = database data only<br>
+                            Media = uploaded files only<br>
+                            Full = database + media
+                        </div>
+
+                        <form method="post" action="{% url 'web:settings_backup_create' %}">
+                            {% csrf_token %}
+
+                            {% if backup_form.non_field_errors %}
+                                <div class="alert alert-danger">{{ backup_form.non_field_errors }}</div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <label class="form-label small">{{ backup_form.backup_type.label }}</label>
+                                {{ backup_form.backup_type }}
+                                {% for error in backup_form.backup_type.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">{{ backup_form.title.label }}</label>
+                                {{ backup_form.title }}
+                                {% for error in backup_form.title.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">{{ backup_form.notes.label }}</label>
+                                {{ backup_form.notes }}
+                                {% for error in backup_form.notes.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-primary" type="submit">
+                                    <i class="fa-solid fa-database me-1"></i> Create backup
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div> {% endcomment %}
+        </div>
+
+        <!-- BACKUP HISTORY -->
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-uppercase text-muted small mb-0">Backup History</h6>
+                    <span class="badge bg-secondary-subtle text-secondary border">
+                        {{ backups|length }} records
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Size</th>
+                                <th>Created</th>
+                                <th>Restored</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for backup in backups %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ backup.title|default:"—" }}</strong><br>
+                                        <span class="text-muted">{{ backup.filename }}</span>
+                                    </td>
+                                    <td>{{ backup.get_backup_type_display }}</td>
+                                    <td>
+                                        {% if backup.status == "READY" %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Ready</span>
+                                        {% elif backup.status == "RESTORED" %}
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Restored</span>
+                                        {% elif backup.status == "FAILED" %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Failed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Processing</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ backup.file_size_mb }} MB</td>
+                                    <td>
+                                        {{ backup.created_at|date:"d M Y H:i" }}<br>
+                                        <span class="text-muted">
+                                            {% if backup.created_by %}
+                                                {{ backup.created_by.username }}
+                                            {% else %}
+                                                System
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if backup.restored_at %}
+                                            {{ backup.restored_at|date:"d M Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            {% if backup.file %}
+                                                <a href="{% url 'web:settings_backup_download' backup.pk %}"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fa-solid fa-download"></i>
+                                                </a>
+                                            {% endif %}
+
+                                            {% if backup.status != "FAILED" %}
+                                                <form method="post"
+                                                      action="{% url 'web:settings_backup_restore' backup.pk %}"
+                                                      onsubmit="return confirm('Restore this backup? Current data/files may be overwritten.');"
+                                                      class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                                        <i class="fa-solid fa-rotate-left"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+
+                                            <form method="post"
+                                                  action="{% url 'web:settings_backup_delete' backup.pk %}"
+                                                  onsubmit="return confirm('Delete this backup record and file permanently?');"
+                                                  class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                {% if backup.last_error %}
+                                    <tr>
+                                        <td colspan="7" class="bg-light">
+                                            <div class="text-danger small">
+                                                <strong>Error:</strong> {{ backup.last_error }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No backups created yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-text small mt-3">
+                    JSON restore restores data only. Media restore restores uploaded files only.
+                    Full restore restores database and media together.
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% comment %} {% extends "web/base.html" %}
+{% block title %}System Preferences | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+
+    {% if not perms.web.system_preferences %}
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <div>
+                <strong>Access denied.</strong>
+                You don't have permission to manage system preferences.
+            </div>
+            <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-danger">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    {% else %}
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">System Preferences</h1>
+                <p class="text-muted mb-0" style="font-size:.9rem;">
+                    Configure default system behavior (billing rules, stock alerts, etc).
+                </p>
+            </div>
+            <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted small mb-3">Preferences</h6>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.field.widget.input_type == "checkbox" %}
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        {{ field }}
+                                        <label class="form-check-label">{{ field.label }}</label>
+                                    </div>
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="col-md-6">
+                                    <label class="form-label small">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                    {% if field.help_text %}
+                                        <div class="form-text small">{{ field.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <button class="btn btn-sm btn-primary" type="submit">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save preferences
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+ {% endcomment %}

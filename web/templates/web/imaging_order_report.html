@@ -1,0 +1,220 @@
+{% extends "web/base.html" %}
+
+{% block title %}Report Imaging Order #{{ order.id }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ===== PERMISSION GATE ===== #}
+    {% if not perms.web.imaging_order_report %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to write imaging reports.
+        </div>
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11 col-xxl-10">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            Imaging report – Order #{{ order.id }}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Patient: {{ order.patient }}{% if order.clinic %} · Clinic: {{ order.clinic.name }}{% endif %}
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        <a href="{% url 'web:imaging_order_detail' order.pk %}"
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to order
+                        </a>
+                    </div>
+                </div>
+
+                {# ===== OPTIONAL: PAYMENT LOCK (recommended) ===== #}
+                {% if is_imaging_paid is not None and not is_imaging_paid %}
+                    <div class="alert alert-warning border-warning d-flex align-items-center mb-3 small">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        <div>
+                            <strong>Imaging payment pending.</strong><br>
+                            Reporting is locked until the invoice is fully paid.
+                            {% if imaging_invoice %}
+                                <br>
+                                <a href="{% url 'web:invoice_detail' imaging_invoice.pk %}" class="alert-link">
+                                    Open invoice
+                                    {% if imaging_invoice.invoice_number %}
+                                        #{{ imaging_invoice.invoice_number }}
+                                    {% else %}
+                                        #{{ imaging_invoice.id }}
+                                    {% endif %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- ORDER SUMMARY -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body small">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <strong>Patient:</strong> {{ order.patient }}<br>
+                                {% if order.visit %}
+                                    <span class="text-muted">Visit: {{ order.visit.visit_date|date:"d M Y" }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Priority:</strong>
+                                {% if order.priority == "URGENT" %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        Urgent / STAT
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        Routine
+                                    </span>
+                                {% endif %}
+                                <br>
+                                <span class="text-muted">Status: {{ order.get_status_display }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Clinical indication:</strong><br>
+                                <span class="text-muted">{{ order.clinical_indication|default:"—" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REPORT FORM -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        {# Kama payment haijalipwa: show read-only table (optional) #}
+                        {% if is_imaging_paid is not None and not is_imaging_paid %}
+                            <div class="alert alert-info small">
+                                This report form is locked. Complete payment to enable editing.
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {{ formset.management_form }}
+
+                            {% if formset.non_form_errors %}
+                                <div class="alert alert-danger">
+                                    {{ formset.non_form_errors }}
+                                </div>
+                            {% endif %}
+
+                            <h6 class="text-uppercase text-muted small mb-2">Exams & report entries</h6>
+                            <p class="small text-muted">
+                                For each exam, enter findings and an impression. When a report is complete, set status to
+                                <strong>Completed</strong>. Order status will be updated automatically.
+                            </p>
+
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle mb-0">
+                                    <thead class="table-light small">
+                                        <tr>
+                                            <th style="width: 22%;">Exam</th>
+                                            <th style="width: 28%;">Findings</th>
+                                            <th style="width: 25%;">Impression</th>
+                                            <th style="width: 20%;">Recommendations</th>
+                                            <th style="width: 10%;">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for f in formset.forms %}
+                                            {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ f.instance.test.code }}</strong><br>
+                                                    {{ f.instance.test.name }}<br>
+                                                    <span class="text-muted">
+                                                        {{ f.instance.test.get_modality_display }}
+                                                        {% if f.instance.test.body_part %}
+                                                            · {{ f.instance.test.body_part }}
+                                                        {% endif %}
+                                                        {% if f.instance.body_side != "NA" %}
+                                                            · {{ f.instance.get_body_side_display }}
+                                                        {% endif %}
+                                                    </span>
+                                                    {% if f.instance.additional_details %}
+                                                        <div class="text-muted">
+                                                            {{ f.instance.additional_details }}
+                                                        </div>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td>
+                                                    {{ f.findings }}
+                                                    {% for error in f.findings.errors %}
+                                                        <div class="text-danger small">{{ error }}</div>
+                                                    {% endfor %}
+                                                </td>
+
+                                                <td>
+                                                    {{ f.impression }}
+                                                    {% for error in f.impression.errors %}
+                                                        <div class="text-danger small">{{ error }}</div>
+                                                    {% endfor %}
+                                                </td>
+
+                                                <td>
+                                                    {{ f.recommendations }}
+                                                    {% for error in f.recommendations.errors %}
+                                                        <div class="text-danger small">{{ error }}</div>
+                                                    {% endfor %}
+                                                </td>
+
+                                                <td>
+                                                    {{ f.status }}
+                                                    {% for error in f.status.errors %}
+                                                        <div class="text-danger small">{{ error }}</div>
+                                                    {% endfor %}
+                                                </td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted py-3">
+                                                    No imaging exams found for this order.
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:imaging_order_detail' order.pk %}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+
+                                {# Disable submit if payment is pending #}
+                                {% if is_imaging_paid is not None and not is_imaging_paid %}
+                                    <button type="submit" class="btn btn-primary btn-sm" disabled
+                                            title="Complete payment to enable reporting">
+                                        Save Report
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Report
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

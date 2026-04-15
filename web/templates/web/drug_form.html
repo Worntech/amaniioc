@@ -1,0 +1,173 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Drug | AMANI IOC HMS{% else %}Edit Drug | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+
+            {# ===== PERMISSION GATE (CREATE / UPDATE) ===== #}
+            {% if mode == "create" and not perms.web.drug_create %}
+                <div class="alert alert-warning small mb-0">
+                    You don't have permission to add a drug.
+                </div>
+
+            {% elif mode != "create" and not perms.web.drug_update %}
+                <div class="alert alert-warning small mb-0">
+                    You don't have permission to edit this drug.
+                </div>
+
+            {% else %}
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                Add Drug
+                            {% else %}
+                                Edit Drug: {{ drug.name }}
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Maintain the hospital formulary entry for this medication.
+                        </p>
+                    </div>
+
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        {% if perms.web.drug_list %}
+                            <a href="{% url 'web:drug_list' %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to list
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small">Drug code</label>
+                                    {{ form.code }}
+                                    <div class="text-danger small">{{ form.code.errors }}</div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Drug name (brand)</label>
+                                    {{ form.name }}
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Generic name</label>
+                                    {{ form.generic_name }}
+                                    <div class="text-danger small">{{ form.generic_name.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Strength</label>
+                                    {{ form.strength }}
+                                    <div class="text-danger small">{{ form.strength.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Form</label>
+                                    {{ form.form }}
+                                    <div class="text-danger small">{{ form.form.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Route</label>
+                                    {{ form.route }}
+                                    <div class="text-danger small">{{ form.route.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">ATC code</label>
+                                    {{ form.atc_code }}
+                                    <div class="text-danger small">{{ form.atc_code.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Unit</label>
+                                    {{ form.unit }}
+                                    <div class="text-danger small">{{ form.unit.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Pack size</label>
+                                    {{ form.pack_size }}
+                                    <div class="text-danger small">{{ form.pack_size.errors }}</div>
+                                </div>
+
+                                <!-- ✅ NEW: PRICE -->
+                                <div class="col-md-3">
+                                    <label class="form-label small">Selling price (per unit)</label>
+                                    {{ form.price }}
+                                    <div class="text-danger small">{{ form.price.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Min stock</label>
+                                    {{ form.min_stock_level }}
+                                    <div class="text-danger small">{{ form.min_stock_level.errors }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small">Reorder</label>
+                                    {{ form.reorder_level }}
+                                    <div class="text-danger small">{{ form.reorder_level.errors }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small">Max stock</label>
+                                    {{ form.max_stock_level }}
+                                    <div class="text-danger small">{{ form.max_stock_level.errors }}</div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-check mt-4">
+                                        {{ form.is_active }}
+                                        <label class="form-check-label small">Active</label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_active.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-4">
+                                        {{ form.is_controlled }}
+                                        <label class="form-check-label small">Controlled drug</label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_controlled.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Description / notes</label>
+                                    {{ form.description }}
+                                    <div class="text-danger small">{{ form.description.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if perms.web.drug_list %}
+                                    <a href="{% url 'web:drug_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                                {% endif %}
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    {% if mode == "create" %}Save Drug{% else %}Update Drug{% endif %}
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+

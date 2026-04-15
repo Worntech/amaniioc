@@ -1,0 +1,166 @@
+{% extends "web/base.html" %}
+
+{% block title %}Pharmacy & Store | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ===== PERMISSION GATE (VIEW DASHBOARD) ===== #}
+    {% if not perms.web.pharmacy_dashboard %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to view the Pharmacy & Store dashboard.
+        </div>
+    {% else %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">Pharmacy & Store</h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    Monitor prescriptions, stock levels and medication dispensing.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex flex-wrap gap-2">
+                {% if perms.web.prescription_queue %}
+                    <a href="{% url 'web:prescription_queue' %}" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-prescription-bottle-medical me-1"></i> Dispensing queue
+                    </a>
+                {% endif %}
+
+                {% if perms.web.drug_list %}
+                    <a href="{% url 'web:drug_list' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-pills me-1"></i> Drug catalogue
+                    </a>
+                {% endif %}
+
+                {% if perms.web.store_list %}
+                    <a href="{% url 'web:store_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-warehouse me-1"></i> Stores & stock
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- SUMMARY CARDS -->
+            <div class="col-12 col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted text-uppercase small mb-1">Pending prescriptions</p>
+                        <h3 class="mb-0">{{ pending_count }}</h3>
+                        <p class="small text-muted mb-0 mt-1">
+                            Prescriptions waiting for dispensing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted text-uppercase small mb-1">Active drugs</p>
+                        <h3 class="mb-0">{{ active_drugs }}</h3>
+                        <p class="small text-muted mb-0 mt-1">
+                            Medications available in the hospital formulary.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted text-uppercase small mb-1">Quick access</p>
+                        <div class="d-flex flex-column gap-1 small">
+
+                            {% if perms.web.stock_batch_create %}
+                                <a href="{% url 'web:stock_batch_create' %}">
+                                    <i class="fa-solid fa-circle-plus me-1"></i> Record new stock receipt
+                                </a>
+                            {% endif %}
+
+                            {% if perms.web.drug_create %}
+                                <a href="{% url 'web:drug_create' %}">
+                                    <i class="fa-solid fa-circle-plus me-1"></i> Add new drug
+                                </a>
+                            {% endif %}
+
+                            {% if perms.web.prescription_queue %}
+                                <a href="{% url 'web:prescription_queue' %}">
+                                    <i class="fa-solid fa-list-ul me-1"></i> View dispensing queue
+                                </a>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOP STOCK TABLE -->
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted small mb-0">Key stock overview</h6>
+                            <span class="small text-muted">Top 10 items by name (from batches)</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Drug</th>
+                                        <th>Strength</th>
+                                        <th class="text-end">Available quantity</th>
+                                        <th class="text-end">Unit</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in drug_stock %}
+                                        <tr>
+                                            <td>
+                                                {{ row.drug__name }}
+                                            </td>
+                                            <td class="small">
+                                                {{ row.drug__strength|default:"—" }}
+                                            </td>
+                                            <td class="text-end fw-semibold">
+                                                {{ row.total_qty|default:"0" }}
+                                            </td>
+                                            <td class="text-end small">
+                                                {{ row.drug__unit|default:"unit" }}
+                                            </td>
+                                            <td class="text-end">
+                                                {% if perms.web.drug_update %}
+                                                    <a href="{% url 'web:drug_update' row.drug__id %}"
+                                                       class="btn btn-sm btn-outline-secondary">
+                                                        <i class="fa-regular fa-pen-to-square"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted small">—</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                No stock data available yet.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

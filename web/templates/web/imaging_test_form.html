@@ -1,0 +1,160 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Imaging Test | AMANI IOC HMS{% else %}Edit Imaging Test | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-8 col-xxl-7">
+
+            {# ===== VIEW PERMISSION GATE ===== #}
+            {% if not perms.web.imaging_test_list %}
+                <div class="alert alert-warning small mb-0">
+                    You don't have permission to view imaging tests.
+                </div>
+            {% else %}
+
+                <!-- PAGE HEADER -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                New imaging test
+                            {% else %}
+                                Edit imaging test – {{ form.instance.code }}
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Configure radiology procedures that can be ordered from clinics.
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        <a href="{% url 'web:imaging_test_list' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to imaging tests
+                        </a>
+                    </div>
+                </div>
+
+                {# ===== ACTION PERMISSION GATE (create/edit) ===== #}
+                {% if mode == "create" and not perms.web.imaging_test_create %}
+                    <div class="alert alert-danger small">
+                        You don't have permission to create imaging tests.
+                    </div>
+                {% elif mode != "create" and not perms.web.imaging_test_update %}
+                    <div class="alert alert-danger small">
+                        You don't have permission to edit imaging tests.
+                    </div>
+                {% endif %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Test code</label>
+                                    {{ form.code }}
+                                    <div class="text-danger small">{{ form.code.errors }}</div>
+                                    <div class="form-text small">
+                                        e.g. CXR-PA, US-ABD, CT-BRAIN
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <label class="form-label small">Test name</label>
+                                    {{ form.name }}
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small">Modality</label>
+                                    {{ form.modality }}
+                                    <div class="text-danger small">{{ form.modality.errors }}</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small">Body part / region</label>
+                                    {{ form.body_part }}
+                                    <div class="text-danger small">{{ form.body_part.errors }}</div>
+                                </div>
+
+                                <!-- ✅ PRICE -->
+                                <div class="col-md-4">
+                                    <label class="form-label small">Price (TZS)</label>
+                                    {{ form.price }}
+                                    <div class="text-danger small">{{ form.price.errors }}</div>
+                                    <div class="form-text small">
+                                        This amount will be used when creating imaging invoices.
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small d-block">Active</label>
+                                    <div class="form-check form-switch">
+                                        {{ form.is_active }}
+                                        <label class="form-check-label small">
+                                            Available for ordering
+                                        </label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_active.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Description / protocol notes</label>
+                                    {{ form.description }}
+                                    <div class="text-danger small">{{ form.description.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:imaging_test_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+
+                                {% if mode == "create" %}
+                                    {% if perms.web.imaging_test_create %}
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            Save Imaging Test
+                                        </button>
+                                    {% else %}
+                                        <button type="button" class="btn btn-primary btn-sm" disabled
+                                                title="You don't have permission to create imaging tests">
+                                            Save Imaging Test
+                                        </button>
+                                    {% endif %}
+                                {% else %}
+                                    {% if perms.web.imaging_test_update %}
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            Update Imaging Test
+                                        </button>
+                                    {% else %}
+                                        <button type="button" class="btn btn-primary btn-sm" disabled
+                                                title="You don't have permission to edit imaging tests">
+                                            Update Imaging Test
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

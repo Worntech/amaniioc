@@ -1,0 +1,312 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Imaging Order | AMANI IOC HMS{% else %}Edit Imaging Order | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ===== PAGE PERMISSION GATE ===== #}
+    {% if mode == "create" %}
+        {% if not perms.web.imaging_order_create %}
+            <div class="alert alert-warning small mb-0">
+                You don't have permission to create imaging orders.
+            </div>
+        {% else %}
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-11 col-xxl-10">
+
+                    <!-- PAGE HEADER -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                        <div>
+                            <h1 class="page-title mb-1">
+                                New Imaging Order – {{ clinic.name }}
+                            </h1>
+                            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                                Request radiology exams (X-ray, US, CT, etc.) for this outpatient visit.
+                                Results will be available in the imaging worklist and on this visit detail page.
+                            </p>
+                        </div>
+                        <div class="mt-2 mt-md-0 d-flex gap-2">
+                            <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- PATIENT SUMMARY -->
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body small">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-4">
+                                    <strong>Patient:</strong> {{ patient }}<br>
+                                    <span class="text-muted">Visit ID: {{ visit.pk }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Clinic:</strong> {{ clinic.name }}<br>
+                                    <span class="text-muted">Visit date: {{ visit.visit_date|date:"d M Y" }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Chief complaint:</strong><br>
+                                    <span class="text-muted">{{ visit.chief_complaint|default:"—" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGING ORDER FORM -->
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ form.non_field_errors }}
+                                    </div>
+                                {% endif %}
+                                {% if formset.non_form_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ formset.non_form_errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Priority</label>
+                                        {{ form.priority }}
+                                        <div class="text-danger small">{{ form.priority.errors }}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Clinical indication</label>
+                                        {{ form.clinical_indication }}
+                                        <div class="text-danger small">{{ form.clinical_indication.errors }}</div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small">Notes to radiology</label>
+                                        {{ form.notes_to_radiology }}
+                                        <div class="text-danger small">{{ form.notes_to_radiology.errors }}</div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <h6 class="text-uppercase text-muted small mb-2">Requested imaging exams</h6>
+                                <p class="small text-muted">
+                                    Select one or more imaging tests. Use the “Side” and “Details” columns to specify body side and
+                                    extra clinical information (e.g. “query fracture”, “follow-up lesion”).
+                                </p>
+
+                                {{ formset.management_form }}
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered align-middle mb-0">
+                                        <thead class="table-light small">
+                                            <tr>
+                                                <th style="width: 28%;">Test</th>
+                                                <th style="width: 14%;">Side</th>
+                                                <th>Additional details</th>
+                                                <th style="width: 6%;">Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                            {% for f in formset.forms %}
+                                                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                                                <tr>
+                                                    <td>
+                                                        {{ f.test }}
+                                                        <div class="text-danger small">{{ f.test.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.body_side }}
+                                                        <div class="text-danger small">{{ f.body_side.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.additional_details }}
+                                                        <div class="text-danger small">{{ f.additional_details.errors }}</div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% if f.can_delete %}
+                                                            <div class="form-check">
+                                                                {{ f.DELETE }}
+                                                            </div>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mt-4 d-flex justify-content-end gap-2">
+                                    <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Imaging Order
+                                    </button>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        {% endif %}
+
+    {% else %}
+
+        {# ===== EDIT MODE PERMISSION GATE ===== #}
+        {% if not perms.web.imaging_order_update %}
+            <div class="alert alert-warning small mb-0">
+                You don't have permission to update imaging orders.
+            </div>
+        {% else %}
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-11 col-xxl-10">
+
+                    <!-- PAGE HEADER -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                        <div>
+                            <h1 class="page-title mb-1">
+                                Edit Imaging Order – {{ clinic.name }}
+                            </h1>
+                            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                                Update requested radiology exams for this outpatient visit.
+                            </p>
+                        </div>
+                        <div class="mt-2 mt-md-0 d-flex gap-2">
+                            <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- PATIENT SUMMARY -->
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body small">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-4">
+                                    <strong>Patient:</strong> {{ patient }}<br>
+                                    <span class="text-muted">Visit ID: {{ visit.pk }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Clinic:</strong> {{ clinic.name }}<br>
+                                    <span class="text-muted">Visit date: {{ visit.visit_date|date:"d M Y" }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Chief complaint:</strong><br>
+                                    <span class="text-muted">{{ visit.chief_complaint|default:"—" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGING ORDER FORM -->
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ form.non_field_errors }}
+                                    </div>
+                                {% endif %}
+                                {% if formset.non_form_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ formset.non_form_errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Priority</label>
+                                        {{ form.priority }}
+                                        <div class="text-danger small">{{ form.priority.errors }}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Clinical indication</label>
+                                        {{ form.clinical_indication }}
+                                        <div class="text-danger small">{{ form.clinical_indication.errors }}</div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small">Notes to radiology</label>
+                                        {{ form.notes_to_radiology }}
+                                        <div class="text-danger small">{{ form.notes_to_radiology.errors }}</div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <h6 class="text-uppercase text-muted small mb-2">Requested imaging exams</h6>
+                                <p class="small text-muted">
+                                    Select one or more imaging tests. Use the “Side” and “Details” columns to specify body side and
+                                    extra clinical information.
+                                </p>
+
+                                {{ formset.management_form }}
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered align-middle mb-0">
+                                        <thead class="table-light small">
+                                            <tr>
+                                                <th style="width: 28%;">Test</th>
+                                                <th style="width: 14%;">Side</th>
+                                                <th>Additional details</th>
+                                                <th style="width: 6%;">Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                            {% for f in formset.forms %}
+                                                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                                                <tr>
+                                                    <td>
+                                                        {{ f.test }}
+                                                        <div class="text-danger small">{{ f.test.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.body_side }}
+                                                        <div class="text-danger small">{{ f.body_side.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.additional_details }}
+                                                        <div class="text-danger small">{{ f.additional_details.errors }}</div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% if f.can_delete %}
+                                                            <div class="form-check">
+                                                                {{ f.DELETE }}
+                                                            </div>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mt-4 d-flex justify-content-end gap-2">
+                                    <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update Imaging Order
+                                    </button>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

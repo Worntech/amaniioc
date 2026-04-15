@@ -1,0 +1,139 @@
+{% extends "web/base.html" %}
+{% block title %}Departments & Services | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">Departments & Services</h1>
+            <p class="text-muted mb-0" style="font-size:.9rem;">
+                Manage departments (hospital structure) and services (clinics).
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            {% if perms.web.department_create %}
+                <a href="{% url 'web:department_create' %}" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-plus me-1"></i> New Department
+                </a>
+            {% endif %}
+
+            {# Clinic list/view permission (adjust codename if yours differs) #}
+            {% if perms.web.clinic_view or perms.web.clinic_list %}
+                <a href="{% url 'web:clinic_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-hospital-user me-1"></i> Manage Clinics
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <form class="row g-2" method="get">
+                <div class="col-md-8">
+                    <input type="text" name="q" value="{{ q }}" class="form-control"
+                           placeholder="Search department (name / code / description)...">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button class="btn btn-outline-primary w-100" type="submit">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Search
+                    </button>
+                    <a class="btn btn-outline-secondary w-100" href="{% url 'web:department_list' %}">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small mb-3">Departments</h6>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th class="text-end" style="width: 160px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="small">
+                                {% for d in departments %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ d.name|default:d }}</td>
+                                        <td>{{ d.code|default:"—" }}</td>
+                                        <td class="text-muted">{{ d.description|default:"—" }}</td>
+                                        <td class="text-end">
+                                            {% if perms.web.department_update %}
+                                                <a href="{% url 'web:department_update' d.pk %}" class="btn btn-sm btn-outline-primary">
+                                                    Edit
+                                                </a>
+                                            {% endif %}
+
+                                            {% if perms.web.department_delete %}
+                                                <a href="{% url 'web:department_delete' d.pk %}" class="btn btn-sm btn-outline-danger">
+                                                    Delete
+                                                </a>
+                                            {% endif %}
+
+                                            {% if not perms.web.department_update and not perms.web.department_delete %}
+                                                <span class="text-muted small">No actions</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            No departments found.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small mb-2">Services Preview (Clinics)</h6>
+                    <p class="small text-muted mb-2">
+                        Quick view of the first few clinics. Use “Manage Clinics” to edit.
+                    </p>
+
+                    <ul class="list-group list-group-flush small">
+                        {% for c in clinics_preview %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{ c.name }}</span>
+                                <span class="text-muted">{{ c.code|default:"—" }}</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-muted">No clinics created.</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if perms.web.clinic_create %}
+                        <div class="mt-3">
+                            <a href="{% url 'web:clinic_create' %}" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="fa-solid fa-plus me-1"></i> Create Clinic
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+

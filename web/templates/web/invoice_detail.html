@@ -1,0 +1,461 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    Invoice #{{ invoice.id }} | AMANI IOC HMS
+{% endblock %}
+
+{% block content %}
+<style>
+    .print-only { display: none; }
+
+    @media print {
+        @page { margin: 10mm; }
+
+        body * { visibility: hidden !important; }
+        #print-area, #print-area * { visibility: visible !important; }
+
+        #print-area{
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+        }
+
+        .no-print { display: none !important; }
+        .print-only { display: block !important; }
+
+        body { background:#fff !important; }
+        .card { box-shadow: none !important; border: 1px solid #999 !important; }
+        .table { border-collapse: collapse !important; }
+        .table th, .table td { border: 1px solid #777 !important; }
+        thead { display: table-header-group; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+
+        .badge {
+            border: 1px solid #333 !important;
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        a, a:visited { color:#000 !important; text-decoration:none !important; }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 no-print">
+        <div>
+            <h1 class="page-title mb-1">
+                Invoice
+                {% if invoice.invoice_number %}
+                    #{{ invoice.invoice_number }}
+                {% else %}
+                    #{{ invoice.id }}
+                {% endif %}
+                – {{ invoice.patient }}
+            </h1>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                Created on {{ invoice.created_at|date:"d M Y H:i" }}
+                · Source: {{ invoice.get_source_display }}
+                · Payer: {{ invoice.get_payer_type_display }}
+            </p>
+        </div>
+
+        <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap justify-content-md-end">
+
+            {# ✅ PRINT BUTTON #}
+            <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print()">
+                <i class="fa-solid fa-print me-1"></i> Print
+            </button>
+
+            {% if perms.web.invoice_list %}
+                <a href="{% url 'web:invoice_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to invoices
+                </a>
+            {% endif %}
+
+            {% if perms.web.billing_dashboard %}
+                <a href="{% url 'web:billing_dashboard' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-gauge me-1"></i> Billing dashboard
+                </a>
+            {% endif %}
+
+            {# ✅ CLAIM BUTTON: only show for NHIF invoices + permission #}
+            {% if invoice.payer_type == "NHIF" and perms.web.claim_create_from_invoice %}
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{% url 'web:claim_create_from_invoice' invoice.pk %}">
+                    <i class="fa-solid fa-id-card-clip me-1"></i> Create / Open Claim
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {# ✅ PRINT AREA (DETAILS ONLY) #}
+    <div id="print-area">
+
+        <div class="print-only mb-2">
+            <h4 style="margin:0;">
+                Invoice
+                {% if invoice.invoice_number %}#{{ invoice.invoice_number }}{% else %}#{{ invoice.id }}{% endif %}
+                – {{ invoice.patient }}
+            </h4>
+            <div style="font-size:12px;">
+                Created: {{ invoice.created_at|date:"d M Y H:i" }}
+                · Source: {{ invoice.get_source_display }}
+                · Payer: {{ invoice.get_payer_type_display }}
+                · Printed: {% now "d M Y H:i" %}
+            </div>
+            <hr style="margin:8px 0;">
+        </div>
+
+        <div class="row g-3">
+            <!-- LEFT COLUMN: SUMMARY + ITEMS -->
+            <div class="col-12 col-xl-8">
+
+                <!-- INVOICE SUMMARY -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body small">
+                        <h6 class="text-uppercase text-muted small mb-3">Invoice summary</h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-1">
+                                    <strong>Patient:</strong><br>
+                                    {{ invoice.patient }}
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Source:</strong><br>
+                                    {{ invoice.get_source_display }}
+                                </p>
+
+                                {% if invoice.opd_visit %}
+                                    <p class="mb-1">
+                                        <strong>OPD visit:</strong><br>
+                                        <a href="{% url 'web:opd_visit_detail' invoice.opd_visit.pk %}">
+                                            Visit #{{ invoice.opd_visit.queue_number|default:invoice.opd_visit.pk }}
+                                            – {{ invoice.opd_visit.visit_date|date:"d M Y" }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+
+                                {% if invoice.admission %}
+                                    <p class="mb-1">
+                                        <strong>Admission:</strong><br>
+                                        <a href="{% url 'web:admission_detail' invoice.admission.pk %}">
+                                            Admission #{{ invoice.admission.id }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+
+                                {% if invoice.lab_order %}
+                                    <p class="mb-1">
+                                        <strong>Lab order:</strong><br>
+                                        <a href="{% url 'web:lab_order_detail' invoice.lab_order.pk %}">
+                                            Lab order #{{ invoice.lab_order.id }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+
+                                {% if invoice.imaging_order %}
+                                    <p class="mb-1">
+                                        <strong>Imaging order:</strong><br>
+                                        <a href="{% url 'web:imaging_order_detail' invoice.imaging_order.pk %}">
+                                            Imaging order #{{ invoice.imaging_order.id }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+
+                                {% if invoice.prescription %}
+                                    <p class="mb-1">
+                                        <strong>Prescription:</strong><br>
+                                        <a href="{% url 'web:prescription_detail' invoice.prescription.pk %}">
+                                            Prescription #{{ invoice.prescription.pk }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+
+                                {% if invoice.surgery_order %}
+                                    <p class="mb-1">
+                                        <strong>Surgery order:</strong><br>
+                                        <a href="{% url 'web:surgery_order_detail' invoice.surgery_order.pk %}">
+                                            Surgery order #{{ invoice.surgery_order.pk }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <p class="mb-1">
+                                    <strong>Payer type:</strong><br>
+                                    {{ invoice.get_payer_type_display }}
+                                </p>
+
+                                {% if invoice.payer_type == "NHIF" %}
+                                    <p class="mb-1">
+                                        <strong>NHIF number:</strong><br>
+                                        {{ invoice.nhif_number|default:invoice.patient.nhif_number|default:"—" }}
+                                    </p>
+                                {% endif %}
+
+                                <p class="mb-1">
+                                    <strong>Status:</strong><br>
+                                    {% if invoice.status == "UNPAID" %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            Unpaid
+                                        </span>
+                                    {% elif invoice.status == "PARTIAL" %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                            Partially paid
+                                        </span>
+                                    {% elif invoice.status == "PAID" %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            Cancelled
+                                        </span>
+                                    {% endif %}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Created by:</strong><br>
+                                    {% if invoice.created_by %}
+                                        {{ invoice.created_by.get_full_name|default:invoice.created_by.username }}
+                                    {% else %}
+                                        <span class="text-muted">System</span>
+                                    {% endif %}
+                                </p>
+
+                                <p class="mb-0">
+                                    <strong>Created:</strong><br>
+                                    {{ invoice.created_at|date:"d M Y H:i" }}<br>
+                                    <span class="text-muted">
+                                        Updated: {{ invoice.updated_at|date:"d M Y H:i" }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+
+                        {# ✅ OPTIONAL: Show claim info if already exists #}
+                        {% if invoice.payer_type == "NHIF" and invoice.insurance_claim %}
+                            <hr class="my-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-uppercase text-muted small mb-1">Insurance Claim</div>
+                                    <div class="fw-semibold">
+                                        Claim: {{ invoice.insurance_claim.claim_number }}
+                                    </div>
+                                    <div class="text-muted small">
+                                        Status: {{ invoice.insurance_claim.get_status_display }}
+                                    </div>
+                                </div>
+                                <div class="text-end no-print">
+                                    {% if perms.web.claim_detail %}
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="{% url 'web:claim_detail' invoice.insurance_claim.pk %}">
+                                            <i class="fa-solid fa-folder-open me-1"></i> Open claim
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">No permission to open claim.</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- INVOICE ITEMS -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Invoice items</h6>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th class="text-end" style="width: 10%;">Qty</th>
+                                        <th class="text-end" style="width: 15%;">Unit price</th>
+                                        <th class="text-end" style="width: 15%;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    {% for item in invoice.items.all %}
+                                        <tr>
+                                            <td>{{ item.description }}</td>
+                                            <td class="text-end">{{ item.quantity|default:"1" }}</td>
+                                            <td class="text-end">{{ item.unit_price|floatformat:0 }}</td>
+                                            <td class="text-end">{{ item.line_total|floatformat:0 }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">
+                                                No line items recorded for this invoice.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="small">
+                                    <tr>
+                                        <th colspan="3" class="text-end">Subtotal</th>
+                                        <th class="text-end">{{ invoice.subtotal|floatformat:0 }}</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Discount</th>
+                                        <th class="text-end">{{ invoice.discount_amount|floatformat:0 }}</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Total</th>
+                                        <th class="text-end">{{ invoice.total_amount|floatformat:0 }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: TOTALS + PAYMENTS -->
+            <div class="col-12 col-xl-4">
+
+                <!-- TOTALS CARD -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body small">
+                        <h6 class="text-uppercase text-muted small mb-3">Financial summary</h6>
+
+                        <p class="mb-1 d-flex justify-content-between">
+                            <span>Subtotal:</span>
+                            <span><strong>{{ invoice.subtotal|floatformat:0 }}</strong></span>
+                        </p>
+                        <p class="mb-1 d-flex justify-content-between">
+                            <span>Discount:</span>
+                            <span><strong>{{ invoice.discount_amount|floatformat:0 }}</strong></span>
+                        </p>
+                        <p class="mb-1 d-flex justify-content-between">
+                            <span>Total amount:</span>
+                            <span><strong>{{ invoice.total_amount|floatformat:0 }}</strong></span>
+                        </p>
+                        <p class="mb-1 d-flex justify-content-between">
+                            <span>Amount paid:</span>
+                            <span><strong>{{ invoice.amount_paid|floatformat:0 }}</strong></span>
+                        </p>
+                        <hr class="my-2">
+                        <p class="mb-0 d-flex justify-content-between">
+                            <span>Balance:</span>
+                            <span>
+                                {% if invoice.balance <= 0 %}
+                                    <strong class="text-success">{{ invoice.balance|floatformat:0 }}</strong>
+                                {% else %}
+                                    <strong class="text-danger">{{ invoice.balance|floatformat:0 }}</strong>
+                                {% endif %}
+                            </span>
+                        </p>
+
+                        {% if invoice.payer_type == "NHIF" %}
+                            <div class="alert alert-info py-2 mt-3 mb-0 small">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                NHIF invoices are usually settled through claims processing.
+                                {% if perms.web.claim_create_from_invoice %}
+                                    Use the <strong>Create / Open Claim</strong> button above.
+                                {% else %}
+                                    <span class="text-muted">You don't have permission to create/open claims.</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- PAYMENTS CARD -->
+                <div class="card shadow-sm">
+                    <div class="card-body small">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted small mb-0">Payments received</h6>
+                        </div>
+
+                        {# ✅ PAYMENT FORM hidden in print #}
+                        {% if invoice.status != "CANCELLED" and invoice.balance > 0 %}
+                            {% if perms.web.payment_create %}
+                                <form method="post" class="mb-3 no-print">
+                                    {% csrf_token %}
+                                    {% if payment_form.non_field_errors %}
+                                        <div class="alert alert-danger py-1 mb-2">
+                                            {{ payment_form.non_field_errors }}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="row g-2">
+                                        {% for field in payment_form %}
+                                            <div class="col-md-6">
+                                                <label class="form-label small">{{ field.label }}</label>
+                                                {{ field }}
+                                                {% if field.help_text %}
+                                                    <div class="form-text small">{{ field.help_text }}</div>
+                                                {% endif %}
+                                                {% for error in field.errors %}
+                                                    <div class="text-danger small">{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        {% endfor %}
+                                        <div class="col-12 d-flex justify-content-end mt-2">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="fa-solid fa-money-bill-wave me-1"></i> Record payment
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            {% else %}
+                                <div class="alert alert-warning py-2 mb-3 small no-print">
+                                    You don't have permission to record payments.
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Method</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    {% for pay in invoice.payments.all %}
+                                        <tr>
+                                            <td>{{ pay.payment_date|date:"d M Y H:i" }}</td>
+                                            <td>
+                                                {{ pay.get_method_display|default:pay.method }}
+                                                {% if pay.reference %}
+                                                    <br><span class="text-muted">Ref: {{ pay.reference }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">{{ pay.amount|floatformat:0 }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                No payments recorded for this invoice yet.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    {# ✅ END PRINT AREA #}
+
+</div>
+{% endblock %}
+

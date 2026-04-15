@@ -1,0 +1,294 @@
+{% extends "web/base.html" %}
+
+{% block title %}Ward {{ ward.name }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ GUARD: lazima awe na permission ya kuona ward detail #}
+    {% if not perms.web.ward_detail %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view ward details.
+        </div>
+        <a href="{% url 'web:ward_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+
+    {% else %}
+
+        {# ✅ PRINT AREA START #}
+        <div id="print-area">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">{{ ward.name }}</h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Code: {{ ward.code }} · {{ ward.get_ward_type_display }} · {{ ward.get_gender_display }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        Printed on: {% now "d M Y H:i" %}
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap no-print">
+
+                    {# ✅ Print buttons #}
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print();">
+                        <i class="fa-solid fa-print me-1"></i> Print
+                    </button>
+
+                    {% comment %} <a href="{% url 'web:ward_detail_print' ward.pk %}"
+                       target="_blank"
+                       class="btn btn-sm btn-outline-secondary"
+                       title="Open print page (auto print)">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Print page
+                    </a> {% endcomment %}
+
+                    <a href="{% url 'web:ward_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to wards
+                    </a>
+
+                    {# ✅ Edit ward allowed only if ward_update #}
+                    {% if perms.web.ward_update %}
+                        <a href="{% url 'web:ward_update' ward.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-regular fa-pen-to-square me-1"></i> Edit ward
+                        </a>
+                    {% else %}
+                        <a href="#" class="btn btn-sm btn-outline-primary disabled"
+                           tabindex="-1" aria-disabled="true"
+                           title="You don’t have permission to edit wards">
+                            <i class="fa-regular fa-pen-to-square me-1"></i> Edit ward
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-xl-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">Ward summary</h6>
+
+                            <p class="small mb-1">
+                                <strong>Type:</strong> {{ ward.get_ward_type_display }}
+                            </p>
+                            <p class="small mb-1">
+                                <strong>Gender:</strong> {{ ward.get_gender_display }}
+                            </p>
+                            <p class="small mb-1">
+                                <strong>Location:</strong>
+                                {% if ward.floor %}Floor {{ ward.floor }}{% endif %}
+                                {% if ward.block %}{% if ward.floor %} · {% endif %}Block {{ ward.block }}{% endif %}
+                                {% if not ward.floor and not ward.block %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </p>
+                            <p class="small mb-1">
+                                <strong>Planned capacity:</strong> {{ ward.capacity }} beds
+                            </p>
+                            <p class="small mb-1">
+                                <strong>Current beds:</strong>
+                                {{ ward.total_beds }} total,
+                                {{ ward.occupied_beds }} occupied,
+                                {{ ward.available_beds }} free
+                            </p>
+                            <p class="small mb-3">
+                                <strong>Status:</strong>
+                                {% if ward.is_active %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </p>
+                            <p class="small mb-0">
+                                <strong>Description:</strong><br>
+                                {{ ward.description|default:"No description provided." }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="text-uppercase text-muted small mb-0">Beds in this ward</h6>
+
+                                <div class="no-print">
+                                    {# ✅ Add Bed allowed only if bed_create #}
+                                    {% if perms.web.bed_create %}
+                                        <a href="{% url 'web:bed_create' ward.pk %}" class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-bed-pulse me-1"></i> Add Bed
+                                        </a>
+                                    {% else %}
+                                        <a href="#" class="btn btn-sm btn-primary disabled"
+                                           tabindex="-1" aria-disabled="true"
+                                           title="You don’t have permission to add beds">
+                                            <i class="fa-solid fa-bed-pulse me-1"></i> Add Bed
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Bed</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Notes</th>
+                                        <th class="text-end no-print">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for b in beds %}
+                                        <tr class="{% if not b.is_active %}text-muted{% endif %}">
+                                            <td>
+                                                <strong>{{ b.label|default:b.number }}</strong><br>
+                                                <span class="text-muted small">#{{ b.number }}</span>
+                                            </td>
+
+                                            <td class="small">
+                                                {{ b.get_bed_type_display }}
+                                                {% if b.current_admission %}
+                                                    <br>
+                                                    <span class="text-muted">
+                                                        Occupied by:
+                                                        {% if perms.web.admission_detail %}
+                                                            <a href="{% url 'web:admission_detail' b.current_admission.pk %}">
+                                                                {{ b.current_admission.patient }}
+                                                            </a>
+                                                        {% else %}
+                                                            {{ b.current_admission.patient }}
+                                                        {% endif %}
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                {% if b.status == "AVAILABLE" %}
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                        Available
+                                                    </span>
+                                                {% elif b.status == "OCCUPIED" %}
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                        Occupied
+                                                    </span>
+                                                {% elif b.status == "CLEANING" %}
+                                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                                        Cleaning
+                                                    </span>
+                                                {% elif b.status == "MAINTENANCE" %}
+                                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                                        Maintenance
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-dark-subtle text-dark border border-dark-subtle">
+                                                        Blocked
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td class="small">
+                                                {{ b.notes|default:"—" }}
+                                            </td>
+
+                                            <td class="text-end no-print">
+                                                {# ✅ Edit bed allowed only if bed_update #}
+                                                {% if perms.web.bed_update %}
+                                                    <a href="{% url 'web:bed_update' b.pk %}" class="btn btn-sm btn-outline-secondary">
+                                                        <i class="fa-regular fa-pen-to-square"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <a href="#" class="btn btn-sm btn-outline-secondary disabled"
+                                                       tabindex="-1" aria-disabled="true"
+                                                       title="You don’t have permission to edit beds">
+                                                        <i class="fa-regular fa-pen-to-square"></i>
+                                                    </a>
+                                                {% endif %}
+
+                                                {# ✅ Delete/Block bed allowed only if bed_delete (au bed_block) #}
+                                                {% if perms.web.bed_delete %}
+                                                    <a href="{% url 'web:bed_delete' b.pk %}" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fa-regular fa-trash-can"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <a href="#" class="btn btn-sm btn-outline-danger disabled"
+                                                       tabindex="-1" aria-disabled="true"
+                                                       title="You don’t have permission to deactivate beds">
+                                                        <i class="fa-regular fa-trash-can"></i>
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                No beds configured for this ward yet.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        {# ✅ PRINT AREA END #}
+
+        {# ✅ Auto-print only on print page #}
+        {% if is_print %}
+            <script>
+                window.addEventListener("load", function () {
+                    window.print();
+                });
+            </script>
+            <style>
+                .no-print { display: none !important; }
+            </style>
+        {% endif %}
+
+        {# ✅ PRINT CSS: chapisha sehemu hii tu #}
+        <style>
+            @media print {
+                body * { visibility: hidden !important; }
+                #print-area, #print-area * { visibility: visible !important; }
+
+                #print-area{
+                    position: absolute !important;
+                    left: 0 !important;
+                    top: 0 !important;
+                    width: 100% !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .no-print { display: none !important; }
+
+                /* Table page-break rules */
+                table { page-break-inside: auto; }
+                tr { page-break-inside: avoid; page-break-after: auto; }
+                thead { display: table-header-group; }
+
+                /* Remove link suffix */
+                a[href]:after { content: "" !important; }
+
+                /* Reduce shadows */
+                .shadow-sm { box-shadow: none !important; }
+            }
+        </style>
+
+    {% endif %}
+</div>
+{% endblock %}
+

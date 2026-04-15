@@ -1,0 +1,131 @@
+{% extends "web/base.html" %}
+
+{% block title %}Billing & Payments | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">Billing & payments</h1>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                Overview of invoices, payments and outstanding balances.
+            </p>
+        </div>
+
+        <div class="mt-2 mt-md-0 d-flex gap-2">
+            {% if perms.web.invoice_list %}
+                <a href="{% url 'web:invoice_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-file-invoice me-1"></i> All invoices
+                </a>
+            {% endif %}
+
+            {% if perms.web.billing_report %}
+                <a href="{% url 'web:billing_report' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-chart-line me-1"></i> Reports
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted text-uppercase small mb-1">Invoices today</p>
+                    <h3 class="mb-0">{{ total_invoices_today }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted text-uppercase small mb-1">Invoiced today</p>
+                    <h3 class="mb-0">
+                        {{ total_invoiced_today|default_if_none:0|floatformat:0 }} TZS
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted text-uppercase small mb-1">Paid today</p>
+                    <h3 class="mb-0">
+                        {{ total_paid_today|default_if_none:0|floatformat:0 }} TZS
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted text-uppercase small mb-1">Open invoices</p>
+                    <h3 class="mb-0">{{ unpaid_invoices_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h6 class="text-uppercase text-muted small mb-3">Recent invoices</h6>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Patient</th>
+                            <th>Source</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for inv in recent_invoices %}
+                            <tr>
+                                <td>
+                                    <strong>{% if inv.invoice_number %}{{ inv.invoice_number }}{% else %}#{{ inv.id }}{% endif %}</strong><br>
+                                    <span class="text-muted">
+                                        {{ inv.created_at|date:"d M Y H:i" }}
+                                    </span>
+                                </td>
+                                <td>{{ inv.patient }}</td>
+                                <td>{{ inv.get_source_display }}</td>
+                                <td>{{ inv.total_amount|floatformat:0 }}</td>
+                                <td>{{ inv.amount_paid|floatformat:0 }}</td>
+                                <td>
+                                    {% if inv.balance <= 0 %}
+                                        <span class="text-success">0</span>
+                                    {% else %}
+                                        {{ inv.balance|floatformat:0 }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {# NOTE: hapa bado ni wazi kama utatumia perms.web.invoice_detail au invoice_list #}
+                                    <a href="{% url 'web:invoice_detail' inv.pk %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No invoices found yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

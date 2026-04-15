@@ -1,0 +1,408 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Surgery Order | AMANI IOC HMS{% else %}Edit Surgery Order | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD: determine required permission by context #}
+    {% with
+        can_create_from_visit=perms.web.surgery_order_create_from_visit
+        can_create_from_admission=perms.web.surgery_order_create_from_admission
+        can_visit=perms.web.opd_visit_list
+        can_admission=perms.web.admission_detail
+        can_surgery_list=perms.web.surgery_order_list
+    %}
+
+    {% if mode == "create" %}
+        {% if visit and not can_create_from_visit %}
+            <div class="alert alert-danger small shadow-sm">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                Access denied. You don’t have permission to create surgery orders from visits.
+            </div>
+
+            {% if can_visit %}
+                <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                </a>
+            {% elif can_surgery_list %}
+                <a href="{% url 'web:surgery_order_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to surgery orders
+                </a>
+            {% else %}
+                <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back
+                </a>
+            {% endif %}
+
+        {% elif admission and not can_create_from_admission %}
+            <div class="alert alert-danger small shadow-sm">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                Access denied. You don’t have permission to create surgery orders from admissions.
+            </div>
+
+            {% if can_admission %}
+                <a href="{% url 'web:admission_detail' admission.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to admission
+                </a>
+            {% elif can_surgery_list %}
+                <a href="{% url 'web:surgery_order_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to surgery orders
+                </a>
+            {% else %}
+                <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back
+                </a>
+            {% endif %}
+
+        {% else %}
+
+            {# ✅ ALLOWED to create #}
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-10 col-xxl-9">
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                        <div>
+                            <h1 class="page-title mb-1">
+                                New Surgery / Theatre Order
+                            </h1>
+                            <p class="text-muted mb-0" style="font-size:0.88rem;">
+                                {% if visit %}
+                                    For OPD visit of {{ visit.patient }} – {{ visit.clinic.name }}
+                                {% elif admission %}
+                                    For admission of {{ admission.patient }} – Ward {{ admission.ward.name }}
+                                {% else %}
+                                    For patient surgery booking.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <div class="mt-2 mt-md-0 d-flex gap-2">
+                            {% if visit %}
+                                {% if can_visit %}
+                                    <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                                    </a>
+                                {% else %}
+                                    <a href="#" class="btn btn-sm btn-outline-secondary disabled" tabindex="-1" aria-disabled="true"
+                                       title="No permission to view OPD visit">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                                    </a>
+                                {% endif %}
+                            {% elif admission %}
+                                {% if can_admission %}
+                                    <a href="{% url 'web:admission_detail' admission.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> Back to admission
+                                    </a>
+                                {% else %}
+                                    <a href="#" class="btn btn-sm btn-outline-secondary disabled" tabindex="-1" aria-disabled="true"
+                                       title="No permission to view admission">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> Back to admission
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <a href="#" class="btn btn-sm btn-outline-secondary disabled" tabindex="-1" aria-disabled="true">
+                                    Back
+                                </a>
+                            {% endif %}
+
+                            {% if can_surgery_list %}
+                                <a href="{% url 'web:surgery_order_list' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fa-solid fa-list me-1"></i> Surgery orders
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ form.non_field_errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Patient</label>
+                                        {{ form.patient }}
+                                        <div class="text-danger small">{{ form.patient.errors }}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Priority</label>
+                                        {{ form.priority }}
+                                        <div class="text-danger small">{{ form.priority.errors }}</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small">Scheduled date</label>
+                                        {{ form.scheduled_date }}
+                                        <div class="text-danger small">{{ form.scheduled_date.errors }}</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small">Time</label>
+                                        {{ form.scheduled_time }}
+                                        <div class="text-danger small">{{ form.scheduled_time.errors }}</div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Theatre / room</label>
+                                        {{ form.theatre }}
+                                        <div class="text-danger small">{{ form.theatre.errors }}</div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small">Indications</label>
+                                        {{ form.indications }}
+                                        <div class="text-danger small">{{ form.indications.errors }}</div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small">Additional notes</label>
+                                        {{ form.notes }}
+                                        <div class="text-danger small">{{ form.notes.errors }}</div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <h6 class="text-uppercase text-muted small mb-2">Procedures</h6>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light small">
+                                        <tr>
+                                            <th style="width:40%;">Procedure</th>
+                                            <th style="width:15%;">Qty</th>
+                                            <th>Notes</th>
+                                            <th style="width:5%;"></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                        {{ formset.management_form }}
+                                        {% for f in formset %}
+                                            <tr>
+                                                <td>
+                                                    {{ f.procedure }}
+                                                    <div class="text-danger small">{{ f.procedure.errors }}</div>
+                                                </td>
+                                                <td>
+                                                    {{ f.quantity }}
+                                                    <div class="text-danger small">{{ f.quantity.errors }}</div>
+                                                </td>
+                                                <td>
+                                                    {{ f.notes }}
+                                                    <div class="text-danger small">{{ f.notes.errors }}</div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if f.instance.pk %}
+                                                        <div class="form-check">
+                                                            {{ f.DELETE }}
+                                                        </div>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr>
+                                                <td colspan="4" class="text-muted text-center py-3">
+                                                    No procedures. Add at least one.
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mt-4 d-flex justify-content-end gap-2">
+                                    {% if visit %}
+                                        <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                            Cancel
+                                        </a>
+                                    {% elif admission %}
+                                        <a href="{% url 'web:admission_detail' admission.pk %}" class="btn btn-outline-secondary btn-sm">
+                                            Cancel
+                                        </a>
+                                    {% else %}
+                                        <a href="#" class="btn btn-outline-secondary btn-sm disabled" tabindex="-1" aria-disabled="true">
+                                            Cancel
+                                        </a>
+                                    {% endif %}
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Surgery Order
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+        {# ✅ EDIT MODE: kwa sasa huna permission maalum ya update kwenye list yako.
+           Ukiongeza e.g. perms.web.surgery_order_update, hapa ndio uta-guard. #}
+
+        <div class="alert alert-warning small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Edit mode detected, but no dedicated permission (e.g. <code>web.surgery_order_update</code>) is configured yet.
+            If you want edit to be restricted, add that permission in <code>SystemPermission</code> then we guard it here.
+        </div>
+
+        {# fallback: show form (current behavior) #}
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10 col-xxl-9">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">Edit Surgery / Theatre Order</h1>
+                        <p class="text-muted mb-0" style="font-size:0.88rem;">
+                            {% if visit %}
+                                For OPD visit of {{ visit.patient }} – {{ visit.clinic.name }}
+                            {% elif admission %}
+                                For admission of {{ admission.patient }} – Ward {{ admission.ward.name }}
+                            {% else %}
+                                For patient surgery booking.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        {% if visit %}
+                            <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                            </a>
+                        {% elif admission %}
+                            <a href="{% url 'web:admission_detail' admission.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to admission
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-outline-secondary disabled">Back</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Patient</label>
+                                    {{ form.patient }}
+                                    <div class="text-danger small">{{ form.patient.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Priority</label>
+                                    {{ form.priority }}
+                                    <div class="text-danger small">{{ form.priority.errors }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small">Scheduled date</label>
+                                    {{ form.scheduled_date }}
+                                    <div class="text-danger small">{{ form.scheduled_date.errors }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small">Time</label>
+                                    {{ form.scheduled_time }}
+                                    <div class="text-danger small">{{ form.scheduled_time.errors }}</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small">Theatre / room</label>
+                                    {{ form.theatre }}
+                                    <div class="text-danger small">{{ form.theatre.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Indications</label>
+                                    {{ form.indications }}
+                                    <div class="text-danger small">{{ form.indications.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Additional notes</label>
+                                    {{ form.notes }}
+                                    <div class="text-danger small">{{ form.notes.errors }}</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="text-uppercase text-muted small mb-2">Procedures</h6>
+
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light small">
+                                    <tr>
+                                        <th style="width:40%;">Procedure</th>
+                                        <th style="width:15%;">Qty</th>
+                                        <th>Notes</th>
+                                        <th style="width:5%;"></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                    {{ formset.management_form }}
+                                    {% for f in formset %}
+                                        <tr>
+                                            <td>
+                                                {{ f.procedure }}
+                                                <div class="text-danger small">{{ f.procedure.errors }}</div>
+                                            </td>
+                                            <td>
+                                                {{ f.quantity }}
+                                                <div class="text-danger small">{{ f.quantity.errors }}</div>
+                                            </td>
+                                            <td>
+                                                {{ f.notes }}
+                                                <div class="text-danger small">{{ f.notes.errors }}</div>
+                                            </td>
+                                            <td class="text-center">
+                                                {% if f.instance.pk %}
+                                                    <div class="form-check">
+                                                        {{ f.DELETE }}
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if visit %}
+                                    <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                                {% elif admission %}
+                                    <a href="{% url 'web:admission_detail' admission.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                                {% else %}
+                                    <a href="#" class="btn btn-outline-secondary btn-sm disabled" tabindex="-1" aria-disabled="true">Cancel</a>
+                                {% endif %}
+                                <button type="submit" class="btn btn-primary btn-sm">Save Surgery Order</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+    {% endwith %}
+</div>
+{% endblock %}
+

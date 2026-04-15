@@ -1,0 +1,153 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Admission | AMANI IOC HMS{% else %}Edit Admission | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ UI Permission Guard #}
+    {% if mode == "create" and not perms.web.admission_create %}
+        <div class="alert alert-warning small">
+            You don't have permission to create admissions.
+        </div>
+    {% elif mode != "create" and not perms.web.admission_update %}
+        <div class="alert alert-warning small">
+            You don't have permission to edit admissions.
+        </div>
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10 col-xxl-9">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                New IPD Admission
+                            {% else %}
+                                Edit IPD Admission
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Assign a patient to a ward and bed for inpatient care.
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        <a href="{% url 'web:admission_list' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to admissions
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.patient.id_for_label }}">Patient</label>
+                                    {{ form.patient }}
+                                    <div class="text-danger small">{{ form.patient.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.ward.id_for_label }}">Ward</label>
+                                    {{ form.ward }}
+                                    <div class="text-danger small">{{ form.ward.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.bed.id_for_label }}">Bed</label>
+                                    {{ form.bed }}
+                                    <div class="text-danger small">{{ form.bed.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.deposit_amount.id_for_label }}">
+                                        {{ form.deposit_amount.label }}
+                                    </label>
+                                    {{ form.deposit_amount }}
+                                    {% if form.deposit_amount.help_text %}
+                                        <div class="form-text small text-muted">
+                                            {{ form.deposit_amount.help_text }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="text-danger small">{{ form.deposit_amount.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.admission_date.id_for_label }}">Admission date</label>
+                                    {{ form.admission_date }}
+                                    <div class="text-danger small">{{ form.admission_date.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.admission_time.id_for_label }}">Admission time</label>
+                                    {{ form.admission_time }}
+                                    <div class="text-danger small">{{ form.admission_time.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="{{ form.admission_type.id_for_label }}">Admission type</label>
+                                    {{ form.admission_type }}
+                                    <div class="text-danger small">{{ form.admission_type.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-4">
+                                        {{ form.is_emergency }}
+                                        <label class="form-check-label small" for="{{ form.is_emergency.id_for_label }}">
+                                            Emergency case
+                                        </label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_emergency.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small" for="{{ form.admission_reason.id_for_label }}">Admission reason</label>
+                                    {{ form.admission_reason }}
+                                    <div class="text-danger small">{{ form.admission_reason.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small" for="{{ form.diagnosis_on_admission.id_for_label }}">Diagnosis on admission</label>
+                                    {{ form.diagnosis_on_admission }}
+                                    <div class="text-danger small">{{ form.diagnosis_on_admission.errors }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small" for="{{ form.attending_doctor.id_for_label }}">Attending doctor</label>
+                                    {{ form.attending_doctor }}
+                                    <div class="text-danger small">{{ form.attending_doctor.errors }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small" for="{{ form.primary_nurse.id_for_label }}">Primary nurse</label>
+                                    {{ form.primary_nurse }}
+                                    <div class="text-danger small">{{ form.primary_nurse.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:admission_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    {% if mode == "create" %}Save Admission{% else %}Update Admission{% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,394 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Clinic Field | AMANI IOC HMS{% else %}Edit Clinic Field | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+
+    {% if mode == "create" and not perms.web.clinic_field_create %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to add clinic fields.
+        </div>
+
+    {% elif mode != "create" and not perms.web.clinic_field_update %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to edit clinic fields.
+        </div>
+
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-9 col-xxl-8">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                Add field for {{ clinic.name }}
+                            {% else %}
+                                Edit field: {{ field.label }} ({{ clinic.name }})
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0 small">
+                            Define a data element to be captured during OPD visits for this clinic.
+                        </p>
+                    </div>
+
+                    <div class="mt-2 mt-md-0 d-flex flex-wrap gap-2">
+                        {% if perms.web.clinic_list %}
+                            <a href="{% url 'web:clinic_detail' clinic.pk %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to clinic
+                            </a>
+                        {% else %}
+                            <a href="javascript:history.back()"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Internal name</label>
+                                    {{ form.name }}
+                                    <div class="form-text small">
+                                        Slug-like key, e.g. <code>blood_pressure</code>, <code>pain_score</code>.
+                                    </div>
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                </div>
+
+                                <div class="col-md-5">
+                                    <label class="form-label small">Field label</label>
+                                    {{ form.label }}
+                                    <div class="form-text small">
+                                        Text shown to clinicians on the visit form.
+                                    </div>
+                                    <div class="text-danger small">{{ form.label.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Field type</label>
+                                    {{ form.field_type }}
+                                    <div class="form-text small">
+                                        Controls how data is captured (text, number, select, etc.).
+                                    </div>
+                                    <div class="text-danger small">{{ form.field_type.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Display order</label>
+                                    {{ form.order }}
+                                    <div class="form-text small">
+                                        Lower numbers appear first on the form.
+                                    </div>
+                                    <div class="text-danger small">{{ form.order.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-check mt-4 pt-2">
+                                        {{ form.required }}
+                                        <label class="form-check-label small ms-1">Required field</label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.required.errors }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-check mt-4 pt-2">
+                                        {{ form.show_in_summary }}
+                                        <label class="form-check-label small ms-1">
+                                            Show in visit summary / lists
+                                        </label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.show_in_summary.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Help text</label>
+                                    {{ form.help_text }}
+                                    <div class="form-text small">
+                                        Optional helper message displayed under the field.
+                                    </div>
+                                    <div class="text-danger small">{{ form.help_text.errors }}</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+
+                            <h6 class="text-uppercase text-muted small mb-2">Advanced settings</h6>
+
+                            <div id="settings-text" class="row g-3 d-none">
+                                <div class="col-md-6">
+                                    <label class="form-label small">Placeholder</label>
+                                    {{ form.placeholder }}
+                                    <div class="text-danger small">{{ form.placeholder.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Max length</label>
+                                    {{ form.text_max_length }}
+                                    <div class="text-danger small">{{ form.text_max_length.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Pattern (regex)</label>
+                                    {{ form.text_pattern }}
+                                    <div class="form-text small">Optional: enforce format e.g. <code>^\d{2,3}/\d{2,3}$</code></div>
+                                    <div class="text-danger small">{{ form.text_pattern.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div id="settings-textarea" class="row g-3 d-none">
+                                <div class="col-md-3">
+                                    <label class="form-label small">Rows</label>
+                                    {{ form.textarea_rows }}
+                                    <div class="text-danger small">{{ form.textarea_rows.errors }}</div>
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label small">Placeholder</label>
+                                    {{ form.placeholder }}
+                                    <div class="text-danger small">{{ form.placeholder.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div id="settings-number" class="row g-3 d-none">
+                                <div class="col-md-3">
+                                    <label class="form-label small">Min</label>
+                                    {{ form.min_value }}
+                                    <div class="text-danger small">{{ form.min_value.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Max</label>
+                                    {{ form.max_value }}
+                                    <div class="text-danger small">{{ form.max_value.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Step</label>
+                                    {{ form.step }}
+                                    <div class="text-danger small">{{ form.step.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Unit</label>
+                                    {{ form.unit }}
+                                    <div class="text-danger small">{{ form.unit.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div id="settings-date" class="row g-3 d-none">
+                                <div class="col-md-6">
+                                    <label class="form-label small">Min date</label>
+                                    {{ form.min_date }}
+                                    <div class="text-danger small">{{ form.min_date.errors }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Max date</label>
+                                    {{ form.max_date }}
+                                    <div class="text-danger small">{{ form.max_date.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div id="settings-select" class="row g-3 d-none">
+                                <div class="col-md-4">
+                                    <div class="form-check mt-4 pt-2">
+                                        {{ form.allow_other }}
+                                        <label class="form-check-label small ms-1">Allow "Other"</label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.allow_other.errors }}</div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small">Other label</label>
+                                    {{ form.other_label }}
+                                    <div class="text-danger small">{{ form.other_label.errors }}</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+
+                            <div id="options-block">
+                                <h6 class="text-uppercase text-muted small mb-2">
+                                    Field options (for Select / Multi-select only)
+                                </h6>
+                                <p class="small text-muted mb-2">
+                                    These options are used when the field type is
+                                    <strong>Single select</strong> or <strong>Multi select</strong>.
+                                    They are ignored for other field types.
+                                </p>
+
+                                {{ formset.management_form }}
+
+                                {% if formset.non_form_errors %}
+                                    <div class="alert alert-danger small">
+                                        {{ formset.non_form_errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Label</th>
+                                                <th>Value (optional)</th>
+                                                <th style="width: 80px;">Order</th>
+                                                <th style="width: 80px;">Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for opt_form in formset %}
+                                            <tr>
+                                                <td>
+                                                    {{ opt_form.label }}
+                                                    <div class="text-danger small">{{ opt_form.label.errors }}</div>
+                                                </td>
+                                                <td>
+                                                    {{ opt_form.value }}
+                                                    <div class="form-text small">If empty, label will also be used as value.</div>
+                                                    <div class="text-danger small">{{ opt_form.value.errors }}</div>
+                                                </td>
+                                                <td>
+                                                    {{ opt_form.order }}
+                                                    <div class="text-danger small">{{ opt_form.order.errors }}</div>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="form-check d-inline-flex align-items-center gap-2">
+                                                        {{ opt_form.DELETE }}
+                                                        <span class="small">Remove</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <small class="text-muted">Tip: keep labels short and values unique.</small>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="add-option-btn">
+                                        <i class="fa-solid fa-plus me-1"></i> Add option
+                                    </button>
+                                </div>
+
+
+                                <template id="option-empty-row">
+                                    <tr>
+                                        <td>__LABEL__</td>
+                                        <td>__VALUE__ <div class="form-text small">If empty, label becomes value automatically.</div></td>
+                                        <td>__ORDER__</td>
+                                        <td class="text-center">
+                                            <div class="form-check d-inline-flex align-items-center gap-2">
+                                                __DELETE__ <span class="small">Remove</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if perms.web.clinic_list %}
+                                    <a href="{% url 'web:clinic_detail' clinic.pk %}"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                {% else %}
+                                    <a href="javascript:history.back()"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Back
+                                    </a>
+                                {% endif %}
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    {% if mode == "create" %}Save Field{% else %}Update Field{% endif %}
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+        (function () {
+            const typeEl = document.getElementById("id_field_type");
+
+            const settings = {
+                TEXT: document.getElementById("settings-text"),
+                TEXTAREA: document.getElementById("settings-textarea"),
+                INTEGER: document.getElementById("settings-number"),
+                DECIMAL: document.getElementById("settings-number"),
+                DATE: document.getElementById("settings-date"),
+                SELECT: document.getElementById("settings-select"),
+                MULTIPLE: document.getElementById("settings-select"),
+            };
+
+            const optionsBlock = document.getElementById("options-block");
+
+            function applyVisibility() {
+                const t = typeEl.value;
+
+                // hide all settings
+                Object.values(settings).forEach(el => el && el.classList.add("d-none"));
+
+                // show relevant setting
+                if (settings[t]) settings[t].classList.remove("d-none");
+
+                // options only for select/multiple
+                const needsOptions = (t === "SELECT" || t === "MULTIPLE");
+                optionsBlock.classList.toggle("d-none", !needsOptions);
+            }
+
+            typeEl.addEventListener("change", applyVisibility);
+            applyVisibility();
+
+            // --- Dynamic add option row (Django formset) ---
+            const btn = document.getElementById("add-option-btn");
+            if (!btn) return;
+
+            const tbody = document.querySelector("table tbody");
+            const totalForms = document.getElementById("id_options-TOTAL_FORMS");
+
+            // empty form html from Django
+            const emptyLabel = `{{ formset.empty_form.label|escapejs }}`;
+            const emptyValue = `{{ formset.empty_form.value|escapejs }}`;
+            const emptyOrder = `{{ formset.empty_form.order|escapejs }}`;
+            const emptyDelete = `{{ formset.empty_form.DELETE|escapejs }}`;
+
+            function replacePrefix(html, index) {
+                return html.replaceAll("__prefix__", index);
+            }
+
+            btn.addEventListener("click", function () {
+                const index = parseInt(totalForms.value, 10);
+
+                const rowHtml = document.getElementById("option-empty-row").innerHTML
+                    .replace("__LABEL__", replacePrefix(emptyLabel, index))
+                    .replace("__VALUE__", replacePrefix(emptyValue, index))
+                    .replace("__ORDER__", replacePrefix(emptyOrder, index))
+                    .replace("__DELETE__", replacePrefix(emptyDelete, index));
+
+                tbody.insertAdjacentHTML("beforeend", rowHtml);
+                totalForms.value = index + 1;
+            });
+        })();
+        </script>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

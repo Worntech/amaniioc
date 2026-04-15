@@ -1,0 +1,326 @@
+{% extends "web/base.html" %}
+
+{% block title %}Patient Details | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ PAGE PERMISSION: patient view #}
+    {% if perms.web.patient_view %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">{{ patient.full_name }}</h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    Patient profile and summary.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap">
+
+                <!-- ✅ Export / Print Buttons (ADDED ONLY) -->
+                <div class="d-flex gap-2 flex-wrap me-md-2">
+                    <a class="btn btn-sm btn-outline-danger"
+                       href="{% url 'web:patient_detail_export_pdf' patient.pk %}"
+                       title="Export PDF">
+                        <i class="fa-solid fa-file-pdf me-1"></i> PDF
+                    </a>
+
+                    <a class="btn btn-sm btn-outline-success"
+                       href="{% url 'web:patient_detail_export_excel' patient.pk %}"
+                       title="Export Excel">
+                        <i class="fa-solid fa-file-excel me-1"></i> Excel
+                    </a>
+
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{% url 'web:patient_detail_export_word' patient.pk %}"
+                       title="Export Word">
+                        <i class="fa-solid fa-file-word me-1"></i> Word
+                    </a>
+
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="{% url 'web:patient_detail_export_csv' patient.pk %}"
+                       title="Export CSV">
+                        <i class="fa-solid fa-file-csv me-1"></i> CSV
+                    </a>
+
+                    <button type="button" class="btn btn-sm btn-outline-dark"
+                            onclick="printPatientDetail();" title="Print patient summary">
+                        <i class="fa-solid fa-print me-1"></i> Print
+                    </button>
+                </div>
+
+                {# ✅ EDIT BUTTON (permission-based) #}
+                {% if perms.web.patient_update %}
+                    <a href="{% url 'web:patient_update' patient.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-regular fa-pen-to-square me-1"></i> Edit
+                    </a>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary disabled"
+                            aria-disabled="true"
+                            title="Huna ruhusa ya ku-edit patient">
+                        <i class="fa-regular fa-pen-to-square me-1"></i> Edit
+                    </button>
+                {% endif %}
+
+                {# ✅ DELETE BUTTON (permission-based) #}
+                {% if perms.web.patient_delete %}
+                    <a href="{% url 'web:patient_delete' patient.pk %}" class="btn btn-sm btn-outline-danger">
+                        <i class="fa-regular fa-trash-can me-1"></i> Delete
+                    </a>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger disabled"
+                            aria-disabled="true"
+                            title="Huna ruhusa ya kufuta patient">
+                        <i class="fa-regular fa-trash-can me-1"></i> Delete
+                    </button>
+                {% endif %}
+
+                {# ✅ BACK BUTTON (list permission-based) #}
+                {% if perms.web.patient_list %}
+                    <a href="{% url 'web:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back
+                    </a>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary disabled"
+                            aria-disabled="true"
+                            title="Huna ruhusa ya ku-view patient list">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ✅ PRINT STYLES: print only #printAreaPatientDetail -->
+        <style>
+            @media print {
+                body * { visibility: hidden !important; }
+
+                #printAreaPatientDetail, #printAreaPatientDetail * {
+                    visibility: visible !important;
+                }
+
+                #printAreaPatientDetail {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    width: 100%;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    background: #fff !important;
+                }
+
+                /* hide buttons / nav */
+                .btn, button, a.btn { display: none !important; }
+                .shadow-sm { box-shadow: none !important; }
+
+                /* tighter print look */
+                h1, h5, h6 { margin-bottom: 6px !important; }
+                .card { border: 1px solid #dee2e6 !important; }
+                .card-body { padding: 12px !important; }
+
+                dl dt, dl dd { font-size: 12px !important; }
+                .badge { border: 1px solid #adb5bd !important; }
+
+                @page { margin: 12mm; }
+            }
+        </style>
+
+        <script>
+            function printPatientDetail() {
+                const el = document.getElementById("printDatePatientDetail");
+                if (el) {
+                    const d = new Date();
+                    el.textContent = d.toLocaleString();
+                }
+                window.print();
+            }
+        </script>
+
+        <!-- ✅ PRINT AREA (ONLY IMPORTANT PATIENT DETAILS) -->
+        <div id="printAreaPatientDetail">
+
+            <!-- Print header -->
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">Patient Summary</h5>
+                        <div class="text-muted small">
+                            Printed: <span id="printDatePatientDetail"></span>
+                        </div>
+                    </div>
+                    <div class="text-end small text-muted">
+                        <div><strong>{{ patient.full_name }}</strong></div>
+                        <div>Patient No: <strong>{{ patient.patient_number }}</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <!-- DEMOGRAPHICS -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">Demographics</h6>
+
+                            <dl class="row mb-0 small">
+                                <dt class="col-5 text-muted">Patient number</dt>
+                                <dd class="col-7">{{ patient.patient_number }}</dd>
+
+                                <dt class="col-5 text-muted">Full name</dt>
+                                <dd class="col-7">{{ patient.full_name }}</dd>
+
+                                <dt class="col-5 text-muted">Gender</dt>
+                                <dd class="col-7">
+                                    {% if patient.gender == 'M' %}Male{% elif patient.gender == 'F' %}Female{% else %}Other{% endif %}
+                                </dd>
+
+                                <dt class="col-5 text-muted">Date of birth</dt>
+                                <dd class="col-7">
+                                    {% if patient.date_of_birth %}
+                                        {{ patient.date_of_birth|date:"d M Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5 text-muted">Marital status</dt>
+                                <dd class="col-7">{{ patient.get_marital_status_display|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Status</dt>
+                                <dd class="col-7">
+                                    {% if patient.status == 'ACTIVE' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                    {% elif patient.status == 'INACTIVE' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span>
+                                    {% elif patient.status == 'DECEASED' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deceased</span>
+                                    {% else %}
+                                        {{ patient.get_status_display }}
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5 text-muted">Registered</dt>
+                                <dd class="col-7">{{ patient.registration_date|date:"d M Y H:i" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTACT & ADDRESS -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">Contact & address</h6>
+
+                            <dl class="row mb-0 small">
+                                <dt class="col-5 text-muted">Phone</dt>
+                                <dd class="col-7">{{ patient.phone_number|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Alt. phone</dt>
+                                <dd class="col-7">{{ patient.alt_phone_number|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Email</dt>
+                                <dd class="col-7">{{ patient.email|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">National ID</dt>
+                                <dd class="col-7">{{ patient.national_id|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Occupation</dt>
+                                <dd class="col-7">{{ patient.occupation|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Address</dt>
+                                <dd class="col-7">{{ patient.address|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">City / Region</dt>
+                                <dd class="col-7">
+                                    {{ patient.city|default:"" }}{% if patient.city and patient.region %}, {% endif %}{{ patient.region|default:"" }}
+                                </dd>
+
+                                <dt class="col-5 text-muted">Country</dt>
+                                <dd class="col-7">{{ patient.country|default:"—" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAYER + NEXT OF KIN -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">Payer & next of kin</h6>
+
+                            <dl class="row mb-3 small">
+                                <dt class="col-5 text-muted">Payer type</dt>
+                                <dd class="col-7">
+                                    {% if patient.payer_type == "NHIF" %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">NHIF</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Cash</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5 text-muted">NHIF number</dt>
+                                <dd class="col-7">
+                                    {% if patient.payer_type == "NHIF" and patient.nhif_number %}
+                                        {{ patient.nhif_number }}
+                                    {% elif patient.payer_type == "NHIF" %}
+                                        <span class="text-muted">Not provided</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5 text-muted">NHIF scheme</dt>
+                                <dd class="col-7">
+                                    {% if patient.payer_type == "NHIF" and patient.nhif_scheme %}
+                                        {{ patient.nhif_scheme }}
+                                    {% elif patient.payer_type == "NHIF" %}
+                                        <span class="text-muted">Not provided</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </dd>
+                            </dl>
+
+                            <hr class="my-3">
+
+                            <h6 class="text-uppercase text-muted small mb-3">Next of kin / emergency contact</h6>
+                            <dl class="row mb-0 small">
+                                <dt class="col-5 text-muted">Name</dt>
+                                <dd class="col-7">{{ patient.next_of_kin_name|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Relationship</dt>
+                                <dd class="col-7">{{ patient.next_of_kin_relationship|default:"—" }}</dd>
+
+                                <dt class="col-5 text-muted">Phone</dt>
+                                <dd class="col-7">{{ patient.next_of_kin_phone|default:"—" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Hapa baadaye tutaweka tabs za visits, lab, billing, etc #}
+
+        </div>
+
+    {% else %}
+        <div class="alert alert-danger">
+            You do not have permission to view patient details.
+        </div>
+
+        {# Optional: show a back button if user can view list #}
+        {% if perms.web.patient_list %}
+            <a href="{% url 'web:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to patients
+            </a>
+        {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}
+

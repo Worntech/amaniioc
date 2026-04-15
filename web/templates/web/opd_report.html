@@ -1,0 +1,190 @@
+{% extends "web/base.html" %}
+{% block title %}OPD Report | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  {# ✅ MAIN PERMISSION GATE #}
+  {% if perms.web.opd_report %}
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+      <div>
+        <h1 class="page-title mb-1">OPD Visits Report</h1>
+        <p class="text-muted mb-0" style="font-size:.9rem;">
+          Period: <strong>{{ period_label }}</strong> ({{ start_date }} → {{ end_date }})
+        </p>
+      </div>
+
+      <div class="mt-2 mt-md-0 d-flex gap-2 align-items-center">
+
+        {# Optional back button - change url/perm if you want #}
+        {% if perms.web.clinic_list %}
+          <a href="{% url 'web:clinic_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to clinics
+          </a>
+        {% endif %}
+
+        <form method="get" class="d-flex gap-2">
+          <select name="period" class="form-select form-select-sm">
+            <option value="day" {% if period == "day" %}selected{% endif %}>Today</option>
+            <option value="week" {% if period == "week" %}selected{% endif %}>Last 7 days</option>
+            <option value="month" {% if period == "month" %}selected{% endif %}>Last 30 days</option>
+            <option value="quarter" {% if period == "quarter" %}selected{% endif %}>Last 90 days</option>
+            <option value="half" {% if period == "half" %}selected{% endif %}>Last 180 days</option>
+            <option value="year" {% if period == "year" %}selected{% endif %}>Last 12 months</option>
+          </select>
+
+          {# ✅ Apply button permission-aware #}
+          {% if perms.web.opd_report %}
+            <button class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+          {% else %}
+            <button class="btn btn-sm btn-primary disabled" type="button"
+                    tabindex="-1" aria-disabled="true"
+                    title="You do not have permission to run this report">
+              <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="text-muted small">Total OPD Visits</div>
+            <div class="fs-4 fw-bold">{{ total_visits }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h2 class="h6 mb-2">Trend (Last 7 days)</h2>
+            <canvas id="opdTrend" style="max-height:220px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h6 mb-2">Visits by Clinic</h2>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead class="table-light">
+                  <tr><th>Clinic</th><th class="text-end">Count</th></tr>
+                </thead>
+                <tbody class="small">
+                  {% for r in by_clinic %}
+                    <tr>
+                      <td>{{ r.clinic__name|default:"—" }}</td>
+                      <td class="text-end fw-semibold">{{ r.count }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h6 mb-2">Visits by Status</h2>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead class="table-light">
+                  <tr><th>Status</th><th class="text-end">Count</th></tr>
+                </thead>
+                <tbody class="small">
+                  {% for r in by_status %}
+                    <tr>
+                      <td>{{ r.status|default:"—" }}</td>
+                      <td class="text-end fw-semibold">{{ r.count }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Recent Visits</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>Clinic</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody class="small">
+              {% for v in recent_visits %}
+                <tr>
+                  <td>{{ v.visit_date }}</td>
+                  <td>{{ v.patient }}</td>
+                  <td>{{ v.clinic }}</td>
+                  <td>
+                    {% if v.get_status_display %}
+                      {{ v.get_status_display }}
+                    {% else %}
+                      {{ v.status|default:"—" }}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No visits.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="alert alert-danger">
+      You do not have permission to view OPD reports.
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const ctx = document.getElementById("opdTrend");
+  if(!ctx) return;
+
+  const labels = {{ chart_labels|safe }};
+  const data = {{ chart_data|safe }};
+
+  new Chart(ctx, {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Visits", data }] },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+})();
+</script>
+{% endblock %}
+

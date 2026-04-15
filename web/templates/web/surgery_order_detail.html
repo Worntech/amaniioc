@@ -1,0 +1,357 @@
+{% extends "web/base.html" %}
+
+{% block title %}Surgery Order #{{ order.pk }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<style>
+    /* ===========================
+       PRINT: DATA ONLY
+       =========================== */
+    @media print {
+        @page { margin: 12mm; }
+
+        /* hide everything */
+        body * { visibility: hidden !important; }
+
+        /* show only print area */
+        #print-area, #print-area * { visibility: visible !important; }
+
+        /* position print area */
+        #print-area{
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+        }
+
+        /* hide buttons/controls */
+        .no-print { display: none !important; }
+
+        /* clean print look */
+        body { background: #fff !important; }
+        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        .table { border-collapse: collapse !important; }
+        .table th, .table td { border: 1px solid #999 !important; }
+
+        /* badges readable on print */
+        .badge{
+            border: 1px solid #666 !important;
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        /* remove link styling */
+        a, a:visited { color: #000 !important; text-decoration: none !important; }
+
+        /* prevent awkward page breaks */
+        .card, .list-group-item { break-inside: avoid; page-break-inside: avoid; }
+    }
+</style>
+
+<div class="container-fluid">
+
+    {# ✅ GUARD: lazima awe na permission ya kuona details #}
+    {% if not perms.web.surgery_order_detail %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view surgery order details.
+        </div>
+        <a href="{% url 'web:surgery_order_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to surgery orders
+        </a>
+
+    {% else %}
+
+        {# BANNER YA PAYMENT STATUS #}
+        {% if invoice %}
+            {% if invoice.status == "PAID" %}
+                <div class="alert alert-success d-flex justify-content-between align-items-center mb-3 small shadow-sm">
+                    <div>
+                        <strong>Surgery invoice PAID.</strong>
+                        Invoice #{{ invoice.invoice_number|default:invoice.id }}
+                        · Total: {{ invoice.total_amount }}
+                        · Paid: {{ invoice.amount_paid }}
+                    </div>
+                    <div class="no-print">
+                        {% if perms.web.invoice_detail %}
+                            <a href="{% url 'web:invoice_detail' invoice.pk %}" class="btn btn-sm btn-light">
+                                View invoice
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-light disabled"
+                               tabindex="-1" aria-disabled="true"
+                               title="No permission to view invoices">
+                                View invoice
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif invoice.status == "PARTIAL" %}
+                <div class="alert alert-info d-flex justify-content-between align-items-center mb-3 small shadow-sm">
+                    <div>
+                        <strong>Surgery invoice partially paid.</strong>
+                        Invoice #{{ invoice.invoice_number|default:invoice.id }}
+                        · Total: {{ invoice.total_amount }}
+                        · Paid: {{ invoice.amount_paid }}
+                        · Balance: {{ invoice.balance }}
+                    </div>
+                    <div class="no-print">
+                        {% if perms.web.invoice_detail %}
+                            <a href="{% url 'web:invoice_detail' invoice.pk %}" class="btn btn-sm btn-outline-light">
+                                Continue payment
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-outline-light disabled"
+                               tabindex="-1" aria-disabled="true"
+                               title="No permission to view invoices">
+                                Continue payment
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif invoice.status == "UNPAID" %}
+                <div class="alert alert-warning d-flex justify-content-between align-items-center mb-3 small shadow-sm">
+                    <div>
+                        <strong>Surgery invoice NOT paid.</strong>
+                        Invoice #{{ invoice.invoice_number|default:invoice.id }}
+                        · Amount due: {{ invoice.total_amount }}
+                    </div>
+                    <div class="no-print">
+                        {% if perms.web.invoice_detail %}
+                            <a href="{% url 'web:invoice_detail' invoice.pk %}" class="btn btn-sm btn-outline-dark">
+                                Record payment
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-outline-dark disabled"
+                               tabindex="-1" aria-disabled="true"
+                               title="No permission to view invoices">
+                                Record payment
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif invoice.status == "CANCELLED" %}
+                <div class="alert alert-secondary d-flex justify-content-between align-items-center mb-3 small shadow-sm">
+                    <div>
+                        <strong>Surgery invoice cancelled.</strong>
+                        Invoice #{{ invoice.invoice_number|default:invoice.id }}
+                    </div>
+                    <div class="no-print">
+                        {% if perms.web.invoice_detail %}
+                            <a href="{% url 'web:invoice_detail' invoice.pk %}" class="btn btn-sm btn-light">
+                                View invoice
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-light disabled"
+                               tabindex="-1" aria-disabled="true"
+                               title="No permission to view invoices">
+                                View invoice
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 no-print">
+            <div>
+                <h1 class="page-title mb-1">
+                    Surgery Order #{{ order.pk }} – {{ order.patient }}
+                </h1>
+                <p class="text-muted mb-0" style="font-size:0.88rem;">
+                    {% if order.visit %}
+                        OPD visit: {{ order.visit.clinic.name }} ({{ order.visit.visit_date|date:"d M Y" }})
+                    {% elif order.admission %}
+                        Admission: Ward {{ order.admission.ward.name }}
+                    {% else %}
+                        Standalone surgery order
+                    {% endif %}
+                </p>
+            </div>
+            <div class="mt-2 mt-md-0 d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print me-1"></i> Print details
+                </button>
+
+                {% if order.visit %}
+                    <a href="{% url 'web:opd_visit_detail' order.visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                    </a>
+                {% elif order.admission %}
+                    <a href="{% url 'web:admission_detail' order.admission.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to admission
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ✅ PRINT AREA: DETAILS ONLY -->
+        <div id="print-area">
+
+            <!-- PRINT ONLY HEADER -->
+            <div class="d-none d-print-block mb-2">
+                <h5 class="mb-0">Surgery Order #{{ order.pk }} – {{ order.patient }}</h5>
+                <div class="text-muted small">
+                    Printed: {% now "d M Y H:i" %} ·
+                    {% if order.visit %}
+                        OPD: {{ order.visit.clinic.name }} ({{ order.visit.visit_date|date:"d M Y" }})
+                    {% elif order.admission %}
+                        IPD: Ward {{ order.admission.ward.name }}
+                    {% else %}
+                        Standalone order
+                    {% endif %}
+                </div>
+                <hr class="my-2">
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-xl-7">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <h6 class="text-uppercase text-muted small mb-0">Order details</h6>
+
+                                {# ✅ Status update button + guard #}
+                                {% if perms.web.surgery_order_update_status %}
+                                    <form method="post" class="d-flex gap-2 align-items-center no-print">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="update_status" value="1">
+
+                                        <select name="status" class="form-select form-select-sm" style="max-width: 190px;">
+                                            {% for val, label in status_choices %}
+                                                <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-rotate me-1"></i> Update status
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-light text-muted border no-print">
+                                        <i class="fa-solid fa-lock me-1"></i> Status locked
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <dl class="row small mb-0">
+                                <dt class="col-sm-4">Status</dt>
+                                <dd class="col-sm-8">
+                                    {% if order.status == "REQUESTED" %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Requested</span>
+                                    {% elif order.status == "SCHEDULED" %}
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle">Scheduled</span>
+                                    {% elif order.status == "COMPLETED" %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Cancelled</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-sm-4">Priority</dt>
+                                <dd class="col-sm-8">{{ order.get_priority_display }}</dd>
+
+                                <dt class="col-sm-4">Scheduled</dt>
+                                <dd class="col-sm-8">
+                                    {% if order.scheduled_date %}
+                                        {{ order.scheduled_date|date:"d M Y" }}
+                                        {% if order.scheduled_time %} at {{ order.scheduled_time|time:"H:i" }}{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Not scheduled</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-sm-4">Theatre</dt>
+                                <dd class="col-sm-8">{{ order.theatre|default:"—" }}</dd>
+
+                                <dt class="col-sm-4">Indications</dt>
+                                <dd class="col-sm-8">{{ order.indications|default:"—"|linebreaksbr }}</dd>
+
+                                <dt class="col-sm-4">Notes</dt>
+                                <dd class="col-sm-8">{{ order.notes|default:"—"|linebreaksbr }}</dd>
+                            </dl>
+
+                            {# ✅ Optional: generate invoice button here (guarded) #}
+                            {% if not invoice and perms.web.invoice_detail %}
+                                <form method="post" class="mt-3 no-print">
+                                    {% csrf_token %}
+                                    <button type="submit" name="generate_invoice" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Generate invoice
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-5">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">Procedures</h6>
+
+                            {% if items %}
+                                <ul class="list-group list-group-flush small">
+                                    {% for it in items %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                                            <div class="me-2">
+                                                <div><strong>{{ it.procedure.code }}</strong> – {{ it.procedure.name }}</div>
+                                                {% if it.notes %}
+                                                    <div class="text-muted">{{ it.notes }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <span class="badge bg-light text-dark border border-secondary-subtle">
+                                                x {{ it.quantity }}
+                                            </span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted small mb-0">No procedures attached.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if invoice %}
+                        <div class="card shadow-sm">
+                            <div class="card-body small">
+                                <h6 class="text-uppercase text-muted small mb-3">Billing summary</h6>
+                                <p class="mb-1">
+                                    <strong>Invoice:</strong> #{{ invoice.invoice_number|default:invoice.id }}
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Total:</strong> {{ invoice.total_amount }}<br>
+                                    <strong>Paid:</strong> {{ invoice.amount_paid }}<br>
+                                    <strong>Balance:</strong> {{ invoice.balance }}
+                                </p>
+
+                                {% if perms.web.invoice_detail %}
+                                    <a href="{% url 'web:invoice_detail' invoice.pk %}"
+                                       class="btn btn-sm btn-outline-primary mt-1 no-print">
+                                        Open invoice
+                                    </a>
+                                {% else %}
+                                    <a href="#" class="btn btn-sm btn-outline-primary mt-1 disabled no-print"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="No permission to view invoices">
+                                        Open invoice
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+        <!-- ✅ END PRINT AREA -->
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

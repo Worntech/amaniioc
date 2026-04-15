@@ -1,0 +1,101 @@
+{% extends "web/base.html" %}
+{% block title %}Pharmacy Report | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+{% if perms.web.pharmacy_report %}
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <div>
+      <h1 class="page-title mb-1">Pharmacy Report</h1>
+      <p class="text-muted mb-0" style="font-size:.9rem;">
+        Period: <strong>{{ period_label }}</strong> ({{ start_date }} → {{ end_date }})
+      </p>
+    </div>
+    <form method="get" class="d-flex gap-2 mt-2 mt-md-0">
+      <select name="period" class="form-select form-select-sm">
+        <option value="day" {% if period == "day" %}selected{% endif %}>Today</option>
+        <option value="week" {% if period == "week" %}selected{% endif %}>Last 7 days</option>
+        <option value="month" {% if period == "month" %}selected{% endif %}>Last 30 days</option>
+        <option value="quarter" {% if period == "quarter" %}selected{% endif %}>Last 90 days</option>
+        <option value="half" {% if period == "half" %}selected{% endif %}>Last 180 days</option>
+        <option value="year" {% if period == "year" %}selected{% endif %}>Last 12 months</option>
+      </select>
+      <button class="btn btn-sm btn-primary">Apply</button>
+    </form>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">Prescriptions (period)</div>
+        <div class="fs-4 fw-bold">{{ total_prescriptions }}</div>
+      </div></div>
+    </div>
+
+    <div class="col-12 col-md-8">
+      <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h6 mb-2">Prescriptions by Status</h2>
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+          <tbody class="small">
+            {% for r in by_status %}
+              <tr><td>{{ r.status|default:"—" }}</td><td class="text-end fw-semibold">{{ r.count }}</td></tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h6 mb-2">Top Drugs (by prescribed quantity)</h2>
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Drug</th><th class="text-end">Qty</th></tr></thead>
+          <tbody class="small">
+            {% for r in top_drugs %}
+              <tr><td>{{ r.drug__name|default:"—" }}</td><td class="text-end fw-semibold">{{ r.qty }}</td></tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h6 mb-2">Recent Prescriptions</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Patient</th><th>Status</th></tr></thead>
+            <tbody class="small">
+              {% for p in recent_prescriptions %}
+                <tr>
+                  <td>{{ p.created_at|date:"d M Y H:i" }}</td>
+                  <td>{{ p.patient }}</td>
+                  <td>{{ p.status|default:"—" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">No prescriptions.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="alert alert-danger">
+    You do not have permission to view pharmacy reports.
+  </div>
+{% endif %}
+
+</div>
+{% endblock %}

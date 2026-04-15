@@ -1,0 +1,148 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Clinic | AMANI IOC HMS{% else %}Edit Clinic | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {% if mode == "create" and not perms.web.clinic_create %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to add clinics.
+        </div>
+
+    {% elif mode != "create" and not perms.web.clinic_update %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to edit clinics.
+        </div>
+
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-8 col-xxl-7">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                Add Clinic
+                            {% else %}
+                                Edit Clinic: {{ clinic.name }}
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Configure outpatient clinics used for patient visits.
+                        </p>
+                    </div>
+
+                    <div class="mt-2 mt-md-0">
+                        {% if perms.web.clinic_list %}
+                            <a href="{% url 'web:clinic_list' %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to clinics
+                            </a>
+                        {% else %}
+                            <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="{{ form.code.id_for_label }}">Clinic code</label>
+                                    {{ form.code }}
+                                    <div class="form-text small">e.g. GEN-OPD, DIAB-CLINIC</div>
+                                    <div class="text-danger small">{{ form.code.errors }}</div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <label class="form-label small" for="{{ form.name.id_for_label }}">Clinic name</label>
+                                    {{ form.name }}
+                                    <div class="form-text small">e.g. General OPD, Diabetic Clinic</div>
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small" for="{{ form.description.id_for_label }}">Description</label>
+                                    {{ form.description }}
+                                    <div class="form-text small">
+                                        Short description of what this clinic handles (for internal reference).
+                                    </div>
+                                    <div class="text-danger small">{{ form.description.errors }}</div>
+                                </div>
+
+
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="{{ form.consultation_fee.id_for_label }}">
+                                        Default consultation fee
+                                    </label>
+                                    {{ form.consultation_fee }}
+                                    <div class="form-text small">
+                                        Amount charged for consultation in this clinic (e.g. 10000).
+                                    </div>
+                                    <div class="text-danger small">{{ form.consultation_fee.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check form-switch mt-2">
+                                        {{ form.is_active }}
+                                        <label class="form-check-label small ms-1" for="{{ form.is_active.id_for_label }}">
+                                            Active clinic
+                                        </label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_active.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if perms.web.clinic_list %}
+                                    <a href="{% url 'web:clinic_list' %}" class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                {% else %}
+                                    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+                                        Back
+                                    </a>
+                                {% endif %}
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    {% if mode == "create" %}Save Clinic{% else %}Update Clinic{% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {% if clinic %}
+                    {% if perms.web.clinic_detail %}
+                        <div class="alert alert-info mt-3 small mb-0">
+                            After saving, you can configure clinic-specific fields (BP, RBS, etc.) on the
+                            <a href="{% url 'web:clinic_detail' clinic.pk %}" class="alert-link">Clinic details page</a>.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mt-3 small mb-0">
+                            After saving, you can configure clinic-specific fields (BP, RBS, etc.) on the Clinic details page.
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "web/base.html" %}
+{% block title %}Insurance Providers{% endblock %}
+
+{% block content %}
+<style>
+  .print-only{ display:none; }
+
+  @media print{
+    @page{ margin: 10mm; }
+
+    body *{ visibility:hidden !important; }
+    #print-area, #print-area *{ visibility:visible !important; }
+
+    #print-area{
+      position:absolute !important;
+      left:0 !important;
+      top:0 !important;
+      width:100% !important;
+    }
+
+    .no-print{ display:none !important; }
+    .print-only{ display:block !important; }
+
+    body{ background:#fff !important; }
+    .card{ box-shadow:none !important; border:1px solid #999 !important; }
+    .table{ border-collapse:collapse !important; }
+    .table th, .table td{ border:1px solid #777 !important; }
+    thead{ display:table-header-group; }
+    tr{ break-inside:avoid; page-break-inside:avoid; }
+
+    .badge{
+      border:1px solid #333 !important;
+      background:#fff !important;
+      color:#000 !important;
+    }
+  }
+</style>
+
+<div class="container-fluid">
+
+  {# ===== PERMISSION GATE (LIST) ===== #}
+  {% if not perms.web.insurance_provider_list %}
+    <div class="alert alert-warning small mb-0">
+      You don't have permission to view insurance providers.
+    </div>
+  {% else %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+      <div>
+        <h1 class="h5 mb-0">Insurance Providers</h1>
+        <div class="text-muted small">Manage insurance schemes accepted by the hospital.</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print()">
+          <i class="fa-solid fa-print me-1"></i> Print
+        </button>
+
+        {% if perms.web.insurance_provider_create %}
+          <a href="{% url 'web:insurance_provider_create' %}" class="btn btn-sm btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> New Provider
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <form class="row g-2 mb-3 no-print" method="get">
+      <div class="col-md-6">
+        <input type="text"
+               name="q"
+               value="{{ q }}"
+               class="form-control form-control-sm"
+               placeholder="Search by name or code...">
+      </div>
+      <div class="col-md-3">
+        <select name="active" class="form-select form-select-sm">
+          <option value="" {% if active == "" %}selected{% endif %}>All</option>
+          <option value="1" {% if active == "1" %}selected{% endif %}>Active</option>
+          <option value="0" {% if active == "0" %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-sm btn-outline-secondary w-100">Filter</button>
+      </div>
+    </form>
+
+    {# ✅ PRINT AREA (DATA ONLY) #}
+    <div id="print-area">
+
+      <div class="print-only mb-2">
+        <h4 style="margin:0;">Insurance Providers</h4>
+        <div style="font-size:12px;">
+          Printed: {% now "d M Y H:i" %}
+          {% if q %} · Search: "{{ q }}"{% endif %}
+          {% if active %} · Status: {% if active == "1" %}Active{% else %}Inactive{% endif %}{% endif %}
+        </div>
+        <hr style="margin:8px 0;">
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Status</th>
+                <th class="text-end no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for p in providers %}
+              <tr class="{% if not p.is_active %}text-muted{% endif %}">
+                <td class="fw-semibold">{{ p.name }}</td>
+                <td>{{ p.code }}</td>
+                <td>
+                  {% if p.is_active %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="text-end no-print">
+                  {% if perms.web.insurance_provider_update %}
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{% url 'web:insurance_provider_update' p.pk %}">
+                      Edit
+                    </a>
+                  {% else %}
+                    <button type="button" class="btn btn-sm btn-outline-primary" disabled
+                            title="No permission to edit providers">
+                      Edit
+                    </button>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">No providers found.</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    {# ✅ END PRINT AREA #}
+
+  {% endif %}
+
+</div>
+{% endblock %}
+

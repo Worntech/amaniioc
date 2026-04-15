@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+
+{% block title %}Discharge {{ admission.patient }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-6">
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Discharge patient</h5>
+                    <p class="small">
+                        You are about to discharge
+                        <strong>{{ admission.patient }}</strong>
+                        from ward <strong>{{ admission.ward.name }}</strong>
+                        {% if admission.bed %}
+                            (bed {{ admission.bed.label|default:admission.bed.number }})
+                        {% endif %}.
+                    </p>
+                    <p class="small text-muted">
+                        The admission will be marked as discharged and the bed will be set to available.
+                    </p>
+
+                    {% if perms.web.admission_discharge %}
+                        <form method="post" class="mt-3">
+                            {% csrf_token %}
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:admission_detail' admission.pk %}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Confirm discharge
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning small mt-3 mb-0">
+                            You don't have permission to discharge admissions.
+                        </div>
+                        <div class="d-flex justify-content-end mt-2">
+                            <a href="{% url 'web:admission_detail' admission.pk %}"
+                               class="btn btn-outline-secondary btn-sm">
+                                Back
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+

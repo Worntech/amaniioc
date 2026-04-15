@@ -1,0 +1,173 @@
+{% extends "web/base.html" %}
+{% block title %}IPD Report | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  {# ✅ OPTIONAL: Gate the whole report page #}
+  {% if perms.web.ipd_report %}
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+      <div>
+        <h1 class="page-title mb-1">IPD Admissions Report</h1>
+        <p class="text-muted mb-0" style="font-size:.9rem;">
+          Period: <strong>{{ period_label }}</strong> ({{ start_date }} → {{ end_date }})
+        </p>
+      </div>
+
+      <div class="mt-2 mt-md-0 d-flex gap-2 align-items-center">
+        {% if perms.web.admission_list %}
+          <a href="{% url 'web:admission_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to admissions
+          </a>
+        {% endif %}
+
+        {# Filter form #}
+        <form method="get" class="d-flex gap-2">
+          <select name="period" class="form-select form-select-sm">
+            <option value="day" {% if period == "day" %}selected{% endif %}>Today</option>
+            <option value="week" {% if period == "week" %}selected{% endif %}>Last 7 days</option>
+            <option value="month" {% if period == "month" %}selected{% endif %}>Last 30 days</option>
+            <option value="quarter" {% if period == "quarter" %}selected{% endif %}>Last 90 days</option>
+            <option value="half" {% if period == "half" %}selected{% endif %}>Last 180 days</option>
+            <option value="year" {% if period == "year" %}selected{% endif %}>Last 12 months</option>
+          </select>
+
+          {% if perms.web.ipd_report %}
+            <button class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+          {% else %}
+            <button class="btn btn-sm btn-primary disabled" type="button" aria-disabled="true" tabindex="-1"
+                    title="You do not have permission to run this report">
+              <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+          <div class="text-muted small">Admissions (period)</div>
+          <div class="fs-4 fw-bold">{{ total_admissions }}</div>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+          <div class="text-muted small">Currently Admitted</div>
+          <div class="fs-4 fw-bold">{{ admitted_patients }}</div>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+          <div class="text-muted small">Beds (active)</div>
+          <div class="fs-4 fw-bold">{{ total_beds }}</div>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+          <div class="text-muted small">Bed Occupancy</div>
+          <div class="fs-4 fw-bold">{{ bed_occupancy }}%</div>
+          <div class="small text-muted">{{ occupied_beds }} occupied</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h6 mb-2">Admissions by Ward</h2>
+          <table class="table table-sm mb-0">
+            <thead class="table-light"><tr><th>Ward</th><th class="text-end">Count</th></tr></thead>
+            <tbody class="small">
+              {% for r in by_ward %}
+                <tr>
+                  <td>{{ r.ward__name|default:"—" }}</td>
+                  <td class="text-end fw-semibold">{{ r.count }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h6 mb-2">Admissions by Status</h2>
+          <table class="table table-sm mb-0">
+            <thead class="table-light"><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+            <tbody class="small">
+              {% for r in by_status %}
+                <tr>
+                  <td>{{ r.status|default:"—" }}</td>
+                  <td class="text-end fw-semibold">{{ r.count }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="2" class="text-center text-muted py-3">No data.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Recent Admissions</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>Ward</th>
+                <th>Bed</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody class="small">
+              {% for a in recent_admissions %}
+                <tr>
+                  <td>
+                    {{ a.admission_date|date:"d M Y" }}
+                    {% if a.admission_time %}<span class="text-muted"> {{ a.admission_time|time:"H:i" }}</span>{% endif %}
+                  </td>
+                  <td>{{ a.patient }}</td>
+                  <td>{{ a.ward.name|default:a.ward|default:"—" }}</td>
+                  <td>
+                    {% if a.bed %}
+                      {{ a.bed.label|default:a.bed.number }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if a.get_status_display %}
+                      {{ a.get_status_display }}
+                    {% else %}
+                      {{ a.status|default:"—" }}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No admissions.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="alert alert-danger">
+      You do not have permission to view IPD reports.
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+

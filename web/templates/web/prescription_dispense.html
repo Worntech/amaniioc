@@ -1,0 +1,221 @@
+{% extends "web/base.html" %}
+
+{% block title %}Dispense Prescription #{{ prescription.pk }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD #}
+    {% if not perms.web.prescription_queue %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to access pharmacy prescriptions.
+        </div>
+        <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+
+                {% if billing_locked %}
+                    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+                        <div class="small">
+                            <strong>Payment required:</strong>
+                            Huwezi kutoa dawa kwa prescription hii mpaka invoice ilipwe.
+                            {% if invoice %}
+                                <span class="text-muted"> · Invoice #{{ invoice.invoice_number|default:invoice.pk }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex gap-2">
+                            {% if invoice %}
+                                {% if perms.web.invoice_list or perms.web.billing_dashboard %}
+                                    <a class="btn btn-sm btn-light" href="{% url 'web:invoice_detail' invoice.pk %}">
+                                        <i class="fa-solid fa-receipt me-1"></i> Open invoice
+                                    </a>
+                                {% else %}
+                                    <a class="btn btn-sm btn-light disabled" href="#"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="No permission to view invoices">
+                                        <i class="fa-solid fa-receipt me-1"></i> Open invoice
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            Dispense Prescription #{{ prescription.pk }}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Patient: {{ prescription.patient }} · {{ prescription.clinic.name|default:"—" }}
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        <a href="{% url 'web:prescription_detail' prescription.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to prescription
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body small">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <strong>Patient:</strong> {{ prescription.patient }}<br>
+                                {% if prescription.visit %}
+                                    <span class="text-muted">Visit: {{ prescription.visit.visit_date|date:"d M Y" }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Clinic:</strong> {{ prescription.clinic.name|default:"—" }}<br>
+                                <span class="text-muted">Rx created: {{ prescription.created_at|date:"d M Y H:i" }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Priority:</strong>
+                                {% if prescription.priority == "URGENT" %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        Urgent / STAT
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        Routine
+                                    </span>
+                                {% endif %}
+                                <br>
+                                <span class="text-muted">Status: {{ prescription.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# ✅ permission warning (kama unataka kuzuia kabisa, unaweza kuweka MAIN GUARD tofauti) #}
+                {% if not perms.web.prescription_queue %}
+                    <div class="alert alert-warning small shadow-sm">
+                        <i class="fa-solid fa-lock me-1"></i>
+                        You can view this page, but you don’t have permission to dispense prescriptions.
+                    </div>
+                {% endif %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {{ formset.management_form }}
+
+                            {% if formset.non_form_errors %}
+                                <div class="alert alert-danger">
+                                    {{ formset.non_form_errors }}
+                                </div>
+                            {% endif %}
+
+                            <h6 class="text-uppercase text-muted small mb-2">Dispense items</h6>
+                            <p class="small text-muted">
+                                Adjust the quantity dispensed for each item. Stock will be reduced from the default pharmacy store.
+                            </p>
+
+                            {# ✅ lock inputs if billing_locked OR no permission #}
+                            <fieldset {% if billing_locked or not perms.web.prescription_queue %}disabled{% endif %}>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered align-middle mb-0">
+                                        <thead class="table-light small">
+                                            <tr>
+                                                <th>Drug</th>
+                                                <th>Dose / frequency / route</th>
+                                                <th class="text-end" style="width: 10%;">Prescribed</th>
+                                                <th class="text-end" style="width: 10%;">Dispensed</th>
+                                                <th style="width: 16%;">Status</th>
+                                                <th>Instructions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                            {% for f in formset.forms %}
+                                                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                                                <tr>
+                                                    <td>
+                                                        {{ f.instance.drug.name }}<br>
+                                                        <span class="text-muted">
+                                                            {{ f.instance.drug.strength|default:"" }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.instance.dose }} · {{ f.instance.frequency }}
+                                                        {% if f.instance.route %}
+                                                            · {{ f.instance.get_route_display }}
+                                                        {% endif %}
+                                                        {% if f.instance.duration_days %}
+                                                            <br><span class="text-muted">for {{ f.instance.duration_days }} days</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{ f.instance.quantity_prescribed }}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{ f.quantity_dispensed }}
+                                                        {% for error in f.quantity_dispensed.errors %}
+                                                            <div class="text-danger small">{{ error }}</div>
+                                                        {% endfor %}
+                                                    </td>
+                                                    <td>
+                                                        {{ f.status }}
+                                                        {% for error in f.status.errors %}
+                                                            <div class="text-danger small">{{ error }}</div>
+                                                        {% endfor %}
+                                                    </td>
+                                                    <td>
+                                                        {{ f.instructions }}
+                                                        {% for error in f.instructions.errors %}
+                                                            <div class="text-danger small">{{ error }}</div>
+                                                        {% endfor %}
+                                                    </td>
+                                                </tr>
+                                            {% empty %}
+                                                <tr>
+                                                    <td colspan="6" class="text-center text-muted py-3">
+                                                        This prescription has no items to dispense.
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </fieldset>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:prescription_detail' prescription.pk %}"
+                                   class="btn btn-outline-secondary btn-sm">Cancel</a>
+
+                                {% if billing_locked or not perms.web.prescription_queue %}
+                                    <button type="button"
+                                            class="btn btn-primary btn-sm disabled"
+                                            tabindex="-1" aria-disabled="true"
+                                            title="Locked (payment pending) or no permission">
+                                        Save Dispensing
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Dispensing
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

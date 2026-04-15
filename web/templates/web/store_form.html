@@ -1,0 +1,134 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Store | AMANI IOC HMS{% else %}Edit Store | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-8">
+
+            {# ✅ Permission banners (UI guard) #}
+            {% if mode == "create" %}
+                {% if not perms.web.store_create %}
+                    <div class="alert alert-danger d-flex align-items-start small">
+                        <i class="fa-solid fa-lock me-2 mt-1"></i>
+                        <div>
+                            <strong>Permission denied:</strong> You don’t have permission to create stores.
+                            <div class="text-muted">Ask admin to grant: <code>web.store_create</code></div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% else %}
+                {% if not perms.web.store_update %}
+                    <div class="alert alert-danger d-flex align-items-start small">
+                        <i class="fa-solid fa-lock me-2 mt-1"></i>
+                        <div>
+                            <strong>Permission denied:</strong> You don’t have permission to update stores.
+                            <div class="text-muted">Ask admin to grant: <code>web.store_update</code></div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        {% if mode == "create" %}
+                            Add Store
+                        {% else %}
+                            Edit Store: {{ store.name }}
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Configure physical or virtual storage locations for medicines.
+                    </p>
+                </div>
+                <div class="mt-2 mt-md-0 d-flex gap-2">
+                    <a href="{% url 'web:store_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to stores
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small">Store code</label>
+                                {{ form.code }}
+                                <div class="text-danger small">{{ form.code.errors }}</div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small">Store name</label>
+                                {{ form.name }}
+                                <div class="text-danger small">{{ form.name.errors }}</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">Store type</label>
+                                {{ form.store_type }}
+                                <div class="text-danger small">{{ form.store_type.errors }}</div>
+                            </div>
+
+                            <div class="col-md-9">
+                                <label class="form-label small">Description</label>
+                                {{ form.description }}
+                                <div class="text-danger small">{{ form.description.errors }}</div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check mt-4">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label small">Active store</label>
+                                </div>
+                                <div class="text-danger small">{{ form.is_active.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a href="{% url 'web:store_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+
+                            {# ✅ Submit guard (disable if no permission) #}
+                            {% if mode == "create" %}
+                                {% if perms.web.store_create %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Store
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary btn-sm" disabled
+                                            title="No permission: web.store_create">
+                                        Save Store
+                                    </button>
+                                {% endif %}
+                            {% else %}
+                                {% if perms.web.store_update %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update Store
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary btn-sm" disabled
+                                            title="No permission: web.store_update">
+                                        Update Store
+                                    </button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,251 @@
+{% extends "web/base.html" %}
+
+{% block title %}Admitted Patients | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ UI Guard: List permission #}
+    {% if not perms.web.admission_list %}
+        <div class="alert alert-warning small">
+            You don't have permission to view admissions list.
+        </div>
+    {% else %}
+
+        {# ✅ PRINT AREA START #}
+        <div id="print-area">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">Admitted Patients</h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        View and filter current and past inpatient admissions.
+                    </p>
+                    <p class="text-muted small mb-0">
+                        Printed on: {% now "d M Y H:i" %}
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap no-print">
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print();">
+                        <i class="fa-solid fa-print me-1"></i> Print
+                    </button>
+
+                    <a href="{% url 'web:admission_list_print' %}?q={{ q|urlencode }}&ward={{ ward_filter|default:''|urlencode }}&status={{ status_filter|urlencode }}&date={{ date_filter|urlencode }}"
+                       target="_blank"
+                       class="btn btn-sm btn-outline-secondary"
+                       title="Open print page (auto print)">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Print page
+                    </a>
+
+                    {% if perms.web.admission_create %}
+                        <a href="{% url 'web:admission_create' %}" class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-bed-pulse me-1"></i> New admission
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ✅ Filters (kept as-is, but hidden on print) #}
+            <form method="get" class="card shadow-sm mb-3 no-print">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">Search patient</label>
+                            <input type="text"
+                                   name="q"
+                                   value="{{ q }}"
+                                   class="form-control form-control-sm"
+                                   placeholder="Name or patient ID...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Ward</label>
+                            <select name="ward" class="form-select form-select-sm">
+                                <option value="">All wards</option>
+                                {% for w in wards %}
+                                    <option value="{{ w.id }}" {% if ward_filter|default:'' == w.id|stringformat:'s' %}selected{% endif %}>
+                                        {{ w.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Status</label>
+                            <select name="status" class="form-select form-select-sm">
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Admission date</label>
+                            <input type="date"
+                                   name="date"
+                                   value="{{ date_filter }}"
+                                   class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex justify-content-end gap-2">
+                        <a href="{% url 'web:admission_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {# ✅ Print filter summary (shows only on print) #}
+            <div class="card shadow-sm mb-3 print-only">
+                <div class="card-body py-2">
+                    <div class="small">
+                        <strong>Filters:</strong>
+                        Search: <span class="text-muted">{{ q|default:"—" }}</span> ·
+                        Ward: <span class="text-muted">
+                            {% if selected_ward_name %}{{ selected_ward_name }}{% else %}All wards{% endif %}
+                        </span> ·
+                        Status: <span class="text-muted">{{ selected_status_label|default:"—" }}</span> ·
+                        Date: <span class="text-muted">{{ date_filter|default:"—" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Patient</th>
+                                <th>Ward / Bed</th>
+                                <th>Admission</th>
+                                <th>Status</th>
+                                <th>Doctor</th>
+                                <th class="text-end no-print">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for a in admissions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ a.patient }}</strong><br>
+                                        <span class="text-muted small">#{{ a.patient.pk }}</span>
+                                    </td>
+                                    <td class="small">
+                                        {{ a.ward.name }}<br>
+                                        <span class="text-muted">
+                                            {% if a.bed %}
+                                                Bed: {{ a.bed.label|default:a.bed.number }}
+                                            {% else %}
+                                                No bed selected
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="small">
+                                        {{ a.admission_date|date:"d M Y" }}
+                                        {% if a.admission_time %} at {{ a.admission_time|time:"H:i" }}{% endif %}
+                                        <br>
+                                        <span class="text-muted">{{ a.get_admission_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if a.status == "ADMITTED" %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                Admitted
+                                            </span>
+                                        {% elif a.status == "DISCHARGED" %}
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                                Discharged
+                                            </span>
+                                        {% elif a.status == "TRANSFERRED" %}
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                                Transferred
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-dark-subtle text-dark border border-dark-subtle">
+                                                Cancelled
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">
+                                        {{ a.attending_doctor.full_name|default:"—" }}
+                                    </td>
+                                    <td class="text-end no-print">
+                                        <a href="{% url 'web:admission_detail' a.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </a>
+
+                                        {% if perms.web.admission_update %}
+                                            <a href="{% url 'web:admission_update' a.pk %}"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="fa-regular fa-pen-to-square"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        {% if a.status == "ADMITTED" and perms.web.admission_discharge %}
+                                            <a href="{% url 'web:admission_discharge' a.pk %}"
+                                               class="btn btn-sm btn-outline-success">
+                                                <i class="fa-solid fa-door-open"></i>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        No admissions found.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        {# ✅ PRINT AREA END #}
+
+        {# ✅ Auto-print only on print page #}
+        {% if is_print %}
+            <script>
+                window.addEventListener("load", function () {
+                    window.print();
+                });
+            </script>
+        {% endif %}
+
+        {# ✅ PRINT CSS: chapisha print-area tu #}
+        <style>
+            .print-only { display: none; }
+
+            @media print {
+                body * { visibility: hidden !important; }
+                #print-area, #print-area * { visibility: visible !important; }
+
+                #print-area {
+                    position: absolute !important;
+                    left: 0 !important;
+                    top: 0 !important;
+                    width: 100% !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .no-print { display: none !important; }
+                .print-only { display: block !important; }
+
+                table { page-break-inside: auto; }
+                tr { page-break-inside: avoid; page-break-after: auto; }
+                thead { display: table-header-group; }
+
+                a[href]:after { content: "" !important; }
+                .shadow-sm { box-shadow: none !important; }
+            }
+        </style>
+
+    {% endif %}
+
+</div>
+{% endblock %}

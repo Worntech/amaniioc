@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>OPD Visits Print</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body { font-family: Arial, sans-serif; padding: 18px; }
+    h2 { margin: 0 0 8px; }
+    .meta { color: #666; font-size: 12px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
+    th { background: #f2f2f2; text-align: left; }
+    .muted { color: #777; }
+    @media print {
+      .no-print { display: none !important; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print" style="margin-bottom:12px;">
+    <button onclick="window.print()">Print</button>
+    <button onclick="window.close()">Close</button>
+  </div>
+
+  <h2>OPD Visits</h2>
+  <div class="meta">Generated: {{ now|default:"" }}</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Visit date</th>
+        <th>Time</th>
+        <th>Patient</th>
+        <th>Clinic</th>
+        <th>Chief complaint</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in visits %}
+        <tr>
+          <td>{{ v.visit_date }}</td>
+          <td>{% if v.arrival_time %}{{ v.arrival_time|time:"H:i" }}{% else %}<span class="muted">—</span>{% endif %}</td>
+          <td>{{ v.patient }}</td>
+          <td>{{ v.clinic.name }}</td>
+          <td>{{ v.chief_complaint|default:"—" }}</td>
+          <td>{{ v.get_status_display|default:v.status }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No visits found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    // auto print optional:
+    // window.onload = () => window.print();
+  </script>
+</body>
+</html>

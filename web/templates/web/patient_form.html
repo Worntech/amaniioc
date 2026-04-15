@@ -1,0 +1,258 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Register Patient | AMANI IOC HMS{% else %}Edit Patient | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ PERMISSION GATE (create vs update) #}
+    {% if mode == "create" and perms.web.patient_create or mode != "create" and perms.web.patient_update %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">
+                    {% if mode == "create" %}
+                        Register Patient
+                    {% else %}
+                        Edit Patient: {{ patient.full_name }}
+                    {% endif %}
+                </h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    Capture and maintain core demographic, payer and contact information for patients.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0">
+                {% if perms.web.patient_list %}
+                    <a href="{% url 'web:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to list
+                    </a>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary disabled"
+                            aria-disabled="true"
+                            title="Huna ruhusa ya ku-view patient list">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to list
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+
+                        <!-- PATIENT IDENTIFIERS -->
+                        <div class="col-12">
+                            <h6 class="text-uppercase text-muted small mb-2">Patient identifiers</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Patient number</label>
+                            {{ form.patient_number }}
+                            <div class="text-danger small">{{ form.patient_number.errors }}</div>
+                            <div class="form-text small">
+                                Auto-generated if left empty.
+                            </div>
+                        </div>
+
+                        <!-- BASIC INFO -->
+                        <div class="col-12 mt-2">
+                            <h6 class="text-uppercase text-muted small mb-2">Basic information</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">First name</label>
+                            {{ form.first_name }}
+                            <div class="text-danger small">{{ form.first_name.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Last name</label>
+                            {{ form.last_name }}
+                            <div class="text-danger small">{{ form.last_name.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Other names</label>
+                            {{ form.other_names }}
+                            <div class="text-danger small">{{ form.other_names.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Gender</label>
+                            {{ form.gender }}
+                            <div class="text-danger small">{{ form.gender.errors }}</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Date of birth</label>
+                            {{ form.date_of_birth }}
+                            <div class="text-danger small">{{ form.date_of_birth.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Marital status</label>
+                            {{ form.marital_status }}
+                            <div class="text-danger small">{{ form.marital_status.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Status</label>
+                            {{ form.status }}
+                            <div class="text-danger small">{{ form.status.errors }}</div>
+                        </div>
+
+                        <!-- PAYER / INSURANCE INFO -->
+                        <div class="col-12 mt-3">
+                            <h6 class="text-uppercase text-muted small mb-2">Payer / insurance information</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Payer type</label>
+                            {{ form.payer_type }}
+                            <div class="text-danger small">{{ form.payer_type.errors }}</div>
+                            <div class="form-text small">
+                                Select <strong>Cash</strong> or <strong>NHIF</strong>.
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">NHIF number</label>
+                            {{ form.nhif_number }}
+                            <div class="text-danger small">{{ form.nhif_number.errors }}</div>
+                            <div class="form-text small">
+                                Required for NHIF patients.
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">NHIF scheme</label>
+                            {{ form.nhif_scheme }}
+                            <div class="text-danger small">{{ form.nhif_scheme.errors }}</div>
+                            <div class="form-text small">
+                                e.g. Employee, Pensioner, etc.
+                            </div>
+                        </div>
+
+                        <!-- CONTACT DETAILS -->
+                        <div class="col-12 mt-3">
+                            <h6 class="text-uppercase text-muted small mb-2">Contact details</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Phone number</label>
+                            {{ form.phone_number }}
+                            <div class="text-danger small">{{ form.phone_number.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Alternative phone</label>
+                            {{ form.alt_phone_number }}
+                            <div class="text-danger small">{{ form.alt_phone_number.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Email</label>
+                            {{ form.email }}
+                            <div class="text-danger small">{{ form.email.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">National ID</label>
+                            {{ form.national_id }}
+                            <div class="text-danger small">{{ form.national_id.errors }}</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Occupation</label>
+                            {{ form.occupation }}
+                            <div class="text-danger small">{{ form.occupation.errors }}</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">City</label>
+                            {{ form.city }}
+                            <div class="text-danger small">{{ form.city.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Region</label>
+                            {{ form.region }}
+                            <div class="text-danger small">{{ form.region.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Country</label>
+                            {{ form.country }}
+                            <div class="text-danger small">{{ form.country.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small">Address</label>
+                            {{ form.address }}
+                            <div class="text-danger small">{{ form.address.errors }}</div>
+                        </div>
+
+                        <!-- NEXT OF KIN -->
+                        <div class="col-12 mt-3">
+                            <h6 class="text-uppercase text-muted small mb-2">Next of kin / emergency contact</h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small">Name</label>
+                            {{ form.next_of_kin_name }}
+                            <div class="text-danger small">{{ form.next_of_kin_name.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Relationship</label>
+                            {{ form.next_of_kin_relationship }}
+                            <div class="text-danger small">{{ form.next_of_kin_relationship.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Phone</label>
+                            {{ form.next_of_kin_phone }}
+                            <div class="text-danger small">{{ form.next_of_kin_phone.errors }}</div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        {% if perms.web.patient_list %}
+                            <a href="{% url 'web:patient_list' %}" class="btn btn-outline-secondary btn-sm">
+                                Cancel
+                            </a>
+                        {% else %}
+                            <button type="button"
+                                    class="btn btn-outline-secondary btn-sm disabled"
+                                    aria-disabled="true"
+                                    title="Huna ruhusa ya ku-view patient list">
+                                Cancel
+                            </button>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            {% if mode == "create" %}Save Patient{% else %}Update Patient{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-danger">
+            You do not have permission to
+            {% if mode == "create" %}register patients{% else %}edit this patient{% endif %}.
+        </div>
+
+        {% if perms.web.patient_list %}
+            <a href="{% url 'web:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to patients
+            </a>
+        {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}
+

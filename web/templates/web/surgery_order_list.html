@@ -1,0 +1,258 @@
+{% extends "web/base.html" %}
+
+{% block title %}Surgery orders | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<style>
+    /* ===========================
+       PRINT: DATA ONLY (filters + table)
+       =========================== */
+    @media print {
+        @page { margin: 12mm; }
+
+        /* hide everything */
+        body * { visibility: hidden !important; }
+
+        /* show only print area */
+        #print-area, #print-area * { visibility: visible !important; }
+
+        /* position print area */
+        #print-area {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+        }
+
+        /* hide anything marked no-print */
+        .no-print { display: none !important; }
+
+        /* clean print look */
+        body { background: #fff !important; }
+        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        .table { border-collapse: collapse !important; }
+        .table th, .table td { border: 1px solid #999 !important; }
+
+        /* badges as plain readable labels */
+        .badge {
+            border: 1px solid #666 !important;
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        /* remove link styling on print */
+        a, a:visited { color: #000 !important; text-decoration: none !important; }
+
+        /* prevent awkward page breaks */
+        .card, .table-responsive { break-inside: avoid; page-break-inside: avoid; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+</style>
+
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD: Surgery orders list permission #}
+    {% if not perms.web.surgery_order_list %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view surgery orders.
+        </div>
+        <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+
+    {% else %}
+
+        {% with can_detail=perms.web.surgery_order_detail %}
+
+        <!-- PAGE HEADER (SCREEN ONLY) -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 no-print">
+            <div>
+                <h1 class="page-title mb-1">Surgery orders</h1>
+                <p class="text-muted mb-0 small">
+                    Theatre &amp; surgical procedures for all patients.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">
+                    <i class="fa-solid fa-print me-1"></i> Print data
+                </button>
+            </div>
+        </div>
+
+        <!-- ✅ PRINT AREA: DATA ONLY -->
+        <div id="print-area">
+
+            <!-- Small print header (PRINT ONLY) -->
+            <div class="d-none d-print-block mb-2">
+                <h5 class="mb-0">Surgery orders</h5>
+                <div class="text-muted small">
+                    Printed: {% now "d M Y H:i" %}
+                    {% if filter_status %} · Status: {{ filter_status }}{% endif %}
+                </div>
+                <hr class="my-2">
+            </div>
+
+            <!-- FILTERS (PRINT + SCREEN, links hidden on print by CSS link reset) -->
+            <div class="mb-3 d-flex flex-wrap gap-2">
+                {% with fs=filter_status %}
+                    <a href="{% url 'web:surgery_order_list' %}"
+                       class="btn btn-sm {% if not fs %}btn-primary{% else %}btn-outline-secondary{% endif %} no-print">
+                        All
+                    </a>
+                    <a href="{% url 'web:surgery_order_list' %}?status=REQUESTED"
+                       class="btn btn-sm {% if fs == 'REQUESTED' %}btn-primary{% else %}btn-outline-secondary{% endif %} no-print">
+                        Requested
+                    </a>
+                    <a href="{% url 'web:surgery_order_list' %}?status=SCHEDULED"
+                       class="btn btn-sm {% if fs == 'SCHEDULED' %}btn-primary{% else %}btn-outline-secondary{% endif %} no-print">
+                        Scheduled
+                    </a>
+                    <a href="{% url 'web:surgery_order_list' %}?status=COMPLETED"
+                       class="btn btn-sm {% if fs == 'COMPLETED' %}btn-primary{% else %}btn-outline-secondary{% endif %} no-print">
+                        Completed
+                    </a>
+                    <a href="{% url 'web:surgery_order_list' %}?status=CANCELLED"
+                       class="btn btn-sm {% if fs == 'CANCELLED' %}btn-primary{% else %}btn-outline-secondary{% endif %} no-print">
+                        Cancelled
+                    </a>
+
+                    <!-- PRINT summary of selected filter (PRINT ONLY) -->
+                    <div class="d-none d-print-block text-muted small">
+                        Filter: {% if fs %}{{ fs }}{% else %}All{% endif %}
+                    </div>
+                {% endwith %}
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Patient</th>
+                                    <th>Source</th>
+                                    <th>Schedule</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th class="text-end no-print">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody class="small">
+                                {% for o in orders %}
+                                    <tr>
+                                        <td>
+                                            {% if can_detail %}
+                                                <a href="{% url 'web:surgery_order_detail' o.pk %}">
+                                                    <strong>#{{ o.id }}</strong>
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted"><strong>#{{ o.id }}</strong></span>
+                                            {% endif %}
+                                            <br>
+                                            <span class="text-muted">{{ o.created_at|date:"d M Y H:i" }}</span>
+                                        </td>
+
+                                        <td>
+                                            {{ o.patient }}<br>
+                                            <span class="text-muted">
+                                                MRN: {{ o.patient.hospital_number|default:"—" }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if o.visit %}
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                                    OPD
+                                                </span>
+                                                <div class="text-muted">
+                                                    Clinic: {{ o.visit.clinic.name }}
+                                                </div>
+                                            {% elif o.admission %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    IPD
+                                                </span>
+                                                <div class="text-muted">
+                                                    Ward: {{ o.admission.ward.name }}
+                                                </div>
+                                            {% else %}
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                                    Other
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if o.scheduled_date %}
+                                                {{ o.scheduled_date|date:"d M Y" }}
+                                                {% if o.scheduled_time %}
+                                                    <br><span class="text-muted">{{ o.scheduled_time|time:"H:i" }}</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">Not scheduled</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if o.priority == "ROUTINE" %}
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Routine</span>
+                                            {% elif o.priority == "URGENT" %}
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Urgent</span>
+                                            {% elif o.priority == "EMERGENCY" %}
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Emergency</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if o.status == "REQUESTED" %}
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Requested</span>
+                                            {% elif o.status == "SCHEDULED" %}
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle">Scheduled</span>
+                                            {% elif o.status == "COMPLETED" %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="text-end no-print">
+                                            {% if can_detail %}
+                                                <a href="{% url 'web:surgery_order_detail' o.pk %}"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fa-regular fa-eye"></i>
+                                                </a>
+                                            {% else %}
+                                                <a href="#"
+                                                   class="btn btn-sm btn-outline-primary disabled"
+                                                   tabindex="-1" aria-disabled="true"
+                                                   title="No permission to view surgery order details">
+                                                    <i class="fa-regular fa-eye"></i>
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">
+                            No surgery orders found for this filter.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+        <!-- ✅ END PRINT AREA -->
+
+        {% endwith %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

@@ -1,0 +1,110 @@
+{% extends "web/base.html" %}
+{% block title %}Hospital Profile | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ Permission warning #}
+    {% if not perms.web.hospital_profile %}
+        <div class="alert alert-warning small shadow-sm mb-3">
+            <i class="fa-solid fa-lock me-1"></i>
+            You can view this page, but you don’t have permission to update Hospital Profile.
+        </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">Hospital Profile</h1>
+            <p class="text-muted mb-0" style="font-size:.9rem;">
+                Update hospital identity, contacts and branding.
+            </p>
+        </div>
+        <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small mb-3">Profile details</h6>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        {# ✅ lock inputs if no permission #}
+                        <fieldset {% if not perms.web.hospital_profile %}disabled{% endif %}>
+
+                            <div class="row g-2">
+                                {% for field in form %}
+                                    <div class="col-md-6">
+                                        <label class="form-label small">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% for error in field.errors %}
+                                            <div class="text-danger small">{{ error }}</div>
+                                        {% endfor %}
+                                        {% if field.help_text %}
+                                            <div class="form-text small">{{ field.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button class="btn btn-sm btn-primary" type="submit"
+                                        {% if not perms.web.hospital_profile %}disabled{% endif %}>
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save changes
+                                </button>
+                            </div>
+
+                        </fieldset>
+
+                        {% if not perms.web.hospital_profile %}
+                            <div class="text-muted small mt-2">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Editing is disabled because you do not have permission.
+                            </div>
+                        {% endif %}
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small mb-2">Preview</h6>
+
+                    <div class="border rounded p-3 small">
+                        <div class="fw-semibold">{{ profile.name }}</div>
+                        <div class="text-muted">{{ profile.slogan|default:"—" }}</div>
+                        <hr class="my-2">
+                        <div><span class="text-muted">Phone:</span> {{ profile.phone|default:"—" }}</div>
+                        <div><span class="text-muted">Email:</span> {{ profile.email|default:"—" }}</div>
+                        <div><span class="text-muted">Website:</span> {{ profile.website|default:"—" }}</div>
+                        <div class="mt-2">
+                            <span class="text-muted">Address:</span><br>
+                            {{ profile.address|default:"—" }}
+                        </div>
+                    </div>
+
+                    {% if profile.logo %}
+                        <div class="mt-3">
+                            <div class="text-muted small mb-1">Logo</div>
+                            <img src="{{ profile.logo.url }}" class="img-fluid rounded border" alt="Hospital Logo">
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+

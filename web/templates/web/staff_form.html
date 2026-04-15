@@ -1,0 +1,237 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Add Staff Member | AMANI IOC HMS{% else %}Edit Staff | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ Permission warning banner #}
+    {% if mode == "create" and not perms.web.staff_create or mode != "create" and not perms.web.staff_update %}
+        <div class="alert alert-warning small shadow-sm mb-3">
+            <i class="fa-solid fa-lock me-1"></i>
+            You can view this form, but you don’t have permission to
+            {% if mode == "create" %}create staff{% else %}update staff{% endif %}.
+        </div>
+    {% endif %}
+
+    <!-- PAGE HEADER (same style as Staff Management page) -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">
+                {% if mode == "create" %}
+                    Add Staff Member
+                {% else %}
+                    Edit Staff: {{ staff.full_name }}
+                {% endif %}
+            </h1>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                Maintain core HR data for hospital employees and their login accounts.
+            </p>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <a href="{% url 'web:staff_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to list
+            </a>
+        </div>
+    </div>
+
+    <!-- FORM CARD (same card style feeling as filters/table card) -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <fieldset {% if mode == "create" and not perms.web.staff_create or mode != "create" and not perms.web.staff_update %}disabled{% endif %}>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% if account_form and account_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ account_form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+
+                        {% if account_form %}
+                            <div class="col-12">
+                                <h6 class="text-uppercase text-muted small mb-2">Login account</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small">Username</label>
+                                {{ account_form.username }}
+                                <div class="text-danger small">
+                                    {{ account_form.username.errors }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Password</label>
+                                {{ account_form.password1 }}
+                                <div class="text-danger small">
+                                    {{ account_form.password1.errors }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Confirm password</label>
+                                {{ account_form.password2 }}
+                                <div class="text-danger small">
+                                    {{ account_form.password2.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-12"><hr></div>
+                        {% endif %}
+
+                        <div class="col-12">
+                            <h6 class="text-uppercase text-muted small mb-2">Basic information</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Employee ID</label>
+                            {{ form.employee_id }}
+                            <div class="text-danger small">{{ form.employee_id.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">First name</label>
+                            {{ form.first_name }}
+                            <div class="text-danger small">{{ form.first_name.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Last name</label>
+                            {{ form.last_name }}
+                            <div class="text-danger small">{{ form.last_name.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Other names</label>
+                            {{ form.other_names }}
+                            <div class="text-danger small">{{ form.other_names.errors }}</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Gender</label>
+                            {{ form.gender }}
+                            <div class="text-danger small">{{ form.gender.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Date of birth</label>
+                            {{ form.date_of_birth }}
+                            <div class="text-danger small">{{ form.date_of_birth.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Date joined</label>
+                            {{ form.date_joined }}
+                            <div class="text-danger small">{{ form.date_joined.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Date left</label>
+                            {{ form.date_left }}
+                            <div class="text-danger small">{{ form.date_left.errors }}</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small">Employment type</label>
+                            {{ form.employment_type }}
+                            <div class="text-danger small">{{ form.employment_type.errors }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Status</label>
+                            {{ form.status }}
+                            <div class="text-danger small">{{ form.status.errors }}</div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <h6 class="text-uppercase text-muted small mb-2">Job information</h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small">Department</label>
+                            {{ form.department }}
+                            <div class="text-danger small">{{ form.department.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Role</label>
+                            {{ form.role }}
+                            <div class="text-danger small">{{ form.role.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Professional registration no.</label>
+                            {{ form.professional_reg_no }}
+                            <div class="text-danger small">{{ form.professional_reg_no.errors }}</div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <h6 class="text-uppercase text-muted small mb-2">Contact & IDs</h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small">Email</label>
+                            {{ form.email }}
+                            <div class="text-danger small">{{ form.email.errors }}</div>
+                            <div class="form-text small">
+                                This email will also be used for the login account.
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Phone number</label>
+                            {{ form.phone_number }}
+                            <div class="text-danger small">{{ form.phone_number.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">National ID</label>
+                            {{ form.national_id }}
+                            <div class="text-danger small">{{ form.national_id.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small">Address</label>
+                            {{ form.address }}
+                            <div class="text-danger small">{{ form.address.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">City</label>
+                            {{ form.city }}
+                            <div class="text-danger small">{{ form.city.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small">Emergency contact name</label>
+                            {{ form.emergency_contact_name }}
+                            <div class="text-danger small">{{ form.emergency_contact_name.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Emergency contact phone</label>
+                            {{ form.emergency_contact_phone }}
+                            <div class="text-danger small">{{ form.emergency_contact_phone.errors }}</div>
+                        </div>
+                    </div>
+
+                </fieldset>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'web:staff_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+
+                    {% if mode == "create" and not perms.web.staff_create or mode != "create" and not perms.web.staff_update %}
+                        <button type="button" class="btn btn-primary btn-sm" disabled title="No permission to submit">
+                            {% if mode == "create" %}Save Staff{% else %}Update Staff{% endif %}
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            {% if mode == "create" %}Save Staff{% else %}Update Staff{% endif %}
+                        </button>
+                    {% endif %}
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

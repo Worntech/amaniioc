@@ -1,0 +1,181 @@
+{% extends "web/base.html" %}
+{% block title %}{% if is_edit %}Edit Role{% else %}New Role{% endif %} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+
+  {% if is_edit %}
+    {% if not perms.web.role_update %}
+      <div class="alert alert-danger d-flex justify-content-between align-items-center">
+        <div>
+          <strong>Access denied.</strong>
+          You don't have permission to update roles.
+        </div>
+        <a href="{% url 'web:role_list' %}" class="btn btn-sm btn-outline-danger">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+      </div>
+    {% else %}
+
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+          <h1 class="page-title mb-1">Edit Role</h1>
+          <p class="text-muted mb-0" style="font-size:.9rem;">Set role name and choose permissions.</p>
+        </div>
+        <div class="mt-2 mt-md-0">
+          <a href="{% url 'web:role_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+          </a>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <label class="form-label small text-muted">Role name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="text-uppercase text-muted small mb-0">Permissions</h6>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAll(true)">Select all</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAll(false)">Clear</button>
+              </div>
+            </div>
+
+            {% for app_label, perms in perms_by_app.items %}
+              <div class="border rounded p-3 mb-3">
+                <div class="fw-semibold mb-2">{{ app_label|upper }}</div>
+
+                <div class="row g-2">
+                  {% for p in perms %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                      <label class="d-flex align-items-start gap-2 small">
+                        <input type="checkbox" name="permissions" value="{{ p.id }}"
+                               {% if p.id in selected_perm_ids %}checked{% endif %}>
+                        <span>
+                          <span class="fw-semibold">{{ p.name }}</span><br>
+                          <span class="text-muted">{{ p.codename }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save Role
+              </button>
+              <a href="{% url 'web:role_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </div>
+        </div>
+      </form>
+
+    {% endif %}
+  {% else %}
+
+    {% if not perms.web.role_create %}
+      <div class="alert alert-danger d-flex justify-content-between align-items-center">
+        <div>
+          <strong>Access denied.</strong>
+          You don't have permission to create roles.
+        </div>
+        <a href="{% url 'web:role_list' %}" class="btn btn-sm btn-outline-danger">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+      </div>
+    {% else %}
+
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+          <h1 class="page-title mb-1">Create New Role</h1>
+          <p class="text-muted mb-0" style="font-size:.9rem;">Set role name and choose permissions.</p>
+        </div>
+        <div class="mt-2 mt-md-0">
+          <a href="{% url 'web:role_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+          </a>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <label class="form-label small text-muted">Role name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="text-uppercase text-muted small mb-0">Permissions</h6>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAll(true)">Select all</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAll(false)">Clear</button>
+              </div>
+            </div>
+
+            {% for app_label, perms in perms_by_app.items %}
+              <div class="border rounded p-3 mb-3">
+                <div class="fw-semibold mb-2">{{ app_label|upper }}</div>
+
+                <div class="row g-2">
+                  {% for p in perms %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                      <label class="d-flex align-items-start gap-2 small">
+                        <input type="checkbox" name="permissions" value="{{ p.id }}"
+                               {% if p.id in selected_perm_ids %}checked{% endif %}>
+                        <span>
+                          <span class="fw-semibold">{{ p.name }}</span><br>
+                          <span class="text-muted">{{ p.codename }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save Role
+              </button>
+              <a href="{% url 'web:role_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </div>
+        </div>
+      </form>
+
+    {% endif %}
+  {% endif %}
+
+</div>
+
+<script>
+  function selectAll(state){
+    document.querySelectorAll('input[name="permissions"]').forEach(cb => cb.checked = state);
+  }
+</script>
+{% endblock %}
+

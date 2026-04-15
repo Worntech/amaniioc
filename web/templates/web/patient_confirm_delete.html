@@ -1,0 +1,74 @@
+{% extends "web/base.html" %}
+
+{% block title %}Delete Patient | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ PERMISSION: patient delete #}
+    {% if perms.web.patient_delete %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">Delete Patient</h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    This will soft delete the patient record. Clinical history should be retained for audit.
+                </p>
+            </div>
+            <div class="mt-2 mt-md-0">
+                {% if perms.web.patient_view %}
+                    <a href="{% url 'web:patient_detail' patient.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to details
+                    </a>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary disabled"
+                            aria-disabled="true"
+                            title="Huna ruhusa ya ku-view patient details">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to details
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>Are you sure?</strong> You are about to delete patient:
+                    <strong>{{ patient.full_name }}</strong> ({{ patient.patient_number }}).
+                    <br>
+                    The record will be hidden from the application but kept in the database (soft delete).
+                </div>
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+
+                    {% if perms.web.patient_view %}
+                        <a href="{% url 'web:patient_detail' patient.pk %}" class="btn btn-outline-secondary btn-sm">
+                            Cancel
+                        </a>
+                    {% else %}
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm disabled"
+                                aria-disabled="true"
+                                title="Huna ruhusa ya ku-view patient details">
+                            Cancel
+                        </button>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fa-regular fa-trash-can me-1"></i> Confirm delete
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-danger">
+            You do not have permission to delete patients.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+

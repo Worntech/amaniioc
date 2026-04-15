@@ -1,0 +1,121 @@
+{% extends "web/base.html" %}
+
+{% block title %}Clinical notes – Visit #{{ visit.queue_number }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ GUARD: must have OPD visit access #}
+    {% if not perms.web.opd_visit_list %}
+        <div class="alert alert-danger small">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to access OPD visit clinical notes.
+        </div>
+    {% else %}
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">
+                    Clinical notes – Visit #{{ visit.queue_number|default:"—" }}
+                </h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    {{ visit.patient }} · {{ visit.clinic.name }} · {{ visit.visit_date|date:"d M Y" }}
+                </p>
+            </div>
+            <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap">
+                <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-xl-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Clinical notes & diagnosis</h6>
+
+                        {# Optional: show warning if user can view but should not edit.
+                           Since you don’t have a dedicated permission for editing notes yet,
+                           we allow save for anyone who can access OPD list. #}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger small">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <label class="form-label small">Diagnosis summary</label>
+                                {{ form.diagnosis_summary }}
+                                <div class="text-danger small">
+                                    {{ form.diagnosis_summary.errors }}
+                                </div>
+                                <div class="form-text small">
+                                    Short summary – e.g. <em>“Acute bronchitis, hypertension, rule out pneumonia”</em>.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Clinical notes</label>
+                                {{ form.clinical_notes }}
+                                <div class="text-danger small">
+                                    {{ form.clinical_notes.errors }}
+                                </div>
+                                <div class="form-text small">
+                                    Detailed history, examination findings, assessment and plan. You can enter multiple paragraphs.
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Save clinical notes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPTIONAL SIDE CARD – quick info -->
+            <div class="col-12 col-xl-4">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Visit summary</h6>
+                        <p class="small mb-1">
+                            <strong>Patient:</strong> {{ visit.patient }}
+                        </p>
+                        <p class="small mb-1">
+                            <strong>Clinic:</strong> {{ visit.clinic.name }}
+                        </p>
+                        <p class="small mb-1">
+                            <strong>Date:</strong> {{ visit.visit_date|date:"d M Y" }}
+                        </p>
+                        <p class="small mb-1">
+                            <strong>Status:</strong>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                {{ visit.get_status_display }}
+                            </span>
+                        </p>
+                        <p class="small mb-0 text-muted">
+                            Queue #{{ visit.queue_number|default:"—" }}<br>
+                            Created: {{ visit.created_at|date:"d M Y H:i" }}<br>
+                            Updated: {{ visit.updated_at|date:"d M Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

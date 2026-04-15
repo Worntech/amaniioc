@@ -1,0 +1,127 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Record Stock Batch | AMANI IOC HMS{% else %}Edit Stock Batch | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        {% if mode == "create" %}
+                            Record Stock Batch
+                        {% else %}
+                            Edit Stock Batch – {{ batch.drug }} ({{ batch.store }})
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Capture receipts or adjustments for a specific drug and store.
+                    </p>
+                </div>
+                <div class="mt-2 mt-md-0 d-flex gap-2">
+                    <a href="{% url 'web:pharmacy_dashboard' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to pharmacy
+                    </a>
+                </div>
+            </div>
+
+            {# ✅ PERMISSION GUARD (page-level) #}
+            {% if mode == "create" and not perms.web.stockbatch_create %}
+                <div class="alert alert-danger small">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    Access denied. You don’t have permission to record stock batches.
+                </div>
+            {% elif mode != "create" and not perms.web.stockbatch_change %}
+                <div class="alert alert-danger small">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    Access denied. You don’t have permission to edit stock batches.
+                </div>
+            {% else %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small">Drug</label>
+                                    {{ form.drug }}
+                                    <div class="text-danger small">{{ form.drug.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Store</label>
+                                    {{ form.store }}
+                                    <div class="text-danger small">{{ form.store.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Batch / lot no.</label>
+                                    {{ form.batch_no }}
+                                    <div class="text-danger small">{{ form.batch_no.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Expiry date</label>
+                                    {{ form.expiry_date }}
+                                    <div class="text-danger small">{{ form.expiry_date.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Quantity</label>
+                                    {{ form.quantity }}
+                                    <div class="text-danger small">{{ form.quantity.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">Unit cost</label>
+                                    {{ form.unit_cost }}
+                                    <div class="text-danger small">{{ form.unit_cost.errors }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-4">
+                                        {{ form.is_active }}
+                                        <label class="form-check-label small">Active batch</label>
+                                    </div>
+                                    <div class="text-danger small">{{ form.is_active.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:pharmacy_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+
+                                {# ✅ submit guard (UI safety) #}
+                                {% if mode == "create" and perms.web.stockbatch_create %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Save Batch
+                                    </button>
+                                {% elif mode != "create" and perms.web.stockbatch_change %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update Batch
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary btn-sm" disabled>
+                                        {% if mode == "create" %}Save Batch{% else %}Update Batch{% endif %}
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+

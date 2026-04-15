@@ -1,0 +1,724 @@
+{% extends "web/base.html" %}
+
+{% block title %}Eye Clinic Visit #{{ visit.queue_number }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {% if not perms.web.opd_visit_list %}
+        <div class="alert alert-danger small">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view OPD visit details.
+        </div>
+    {% else %}
+
+    {% with can_clinic=perms.web.clinic_list can_lab=perms.web.lab_order_list can_pharmacy=perms.web.pharmacy_dashboard can_rx_view=perms.web.prescription_queue %}
+
+    <div id="print-area">
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">
+                    Eye Clinic Visit #{{ visit.queue_number|default:"—" }} – {{ visit.patient }}
+                </h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    {{ visit.clinic.name }} · {{ visit.visit_date|date:"d M Y" }}
+                    {% if visit.arrival_time %} at {{ visit.arrival_time|time:"H:i" }}{% endif %}
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap no-print">
+                <button type="button" class="btn btn-sm btn-outline-dark"
+                        onclick="window.print();" title="Print this visit report">
+                    <i class="fa-solid fa-print me-1"></i> Print
+                </button>
+
+                {% if can_clinic %}
+                    <a href="{% url 'web:clinic_detail' visit.clinic.pk %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to clinic
+                    </a>
+                {% else %}
+                    <a href="#" class="btn btn-sm btn-outline-secondary disabled" tabindex="-1" aria-disabled="true"
+                       title="No permission to access clinics">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to clinic
+                    </a>
+                {% endif %}
+
+                {% if consult_invoice and consult_invoice.status == 'PAID' %}
+                    {% if can_lab %}
+                        <a href="{% url 'web:lab_order_create' %}?visit={{ visit.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-flask-vial me-1"></i> Lab Order
+                        </a>
+                    {% else %}
+                        <a class="btn btn-sm btn-outline-primary disabled" href="#"
+                           tabindex="-1" aria-disabled="true"
+                           title="No permission to access lab orders">
+                            <i class="fa-solid fa-flask-vial me-1"></i> Lab Order
+                        </a>
+                    {% endif %}
+
+                    {% if can_pharmacy %}
+                        <a href="{% url 'web:prescription_create_from_visit' visit.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-prescription me-1"></i> Prescription
+                        </a>
+                    {% else %}
+                        <a class="btn btn-sm btn-outline-primary disabled" href="#"
+                           tabindex="-1" aria-disabled="true"
+                           title="No permission to prescribe medications">
+                            <i class="fa-solid fa-prescription me-1"></i> Prescription
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'web:opd_visit_update' visit.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fa-regular fa-pen-to-square me-1"></i> Update Visit Record
+                    </a>
+                {% else %}
+                    <a class="btn btn-sm btn-outline-primary disabled" href="#" tabindex="-1" aria-disabled="true">
+                        <i class="fa-solid fa-flask-vial me-1"></i> Lab Order
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary disabled" href="#" tabindex="-1" aria-disabled="true">
+                        <i class="fa-solid fa-prescription me-1"></i> Prescription
+                    </a>
+                    <a class="btn btn-sm btn-primary disabled" href="#" tabindex="-1" aria-disabled="true">
+                        <i class="fa-regular fa-pen-to-square me-1"></i> Update Visit Record
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not consult_invoice or consult_invoice.status != 'PAID' %}
+            <div class="alert alert-warning border-warning d-flex align-items-center mb-3 small">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                <div>
+                    <strong>Consultation payment pending.</strong><br>
+                    Clinical actions for this visit are locked until the consultation invoice is fully paid.
+                    {% if consult_invoice %}
+                        <br>
+                        <a href="{% url 'web:invoice_detail' consult_invoice.pk %}" class="alert-link no-print">
+                            Open invoice
+                            {% if consult_invoice.invoice_number %}#{{ consult_invoice.invoice_number }}{% else %}#{{ consult_invoice.id }}{% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-12 col-xl-8">
+
+                <!-- VISIT DETAILS -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Visit details</h6>
+
+                        <dl class="row small mb-0">
+                            <dt class="col-sm-3">Status</dt>
+                            <dd class="col-sm-9">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                    {{ visit.get_status_display }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-3">Clinic</dt>
+                            <dd class="col-sm-9">{{ visit.clinic.name }}</dd>
+
+                            <dt class="col-sm-3">Chief complaint</dt>
+                            <dd class="col-sm-9">{{ visit.chief_complaint|default:"—" }}</dd>
+
+                            <dt class="col-sm-3">Doctor</dt>
+                            <dd class="col-sm-9">{{ visit.doctor.full_name|default:"—" }}</dd>
+
+                            <dt class="col-sm-3">Triage nurse</dt>
+                            <dd class="col-sm-9">{{ visit.triage_nurse.full_name|default:"—" }}</dd>
+
+                            <dt class="col-sm-3">Emergency</dt>
+                            <dd class="col-sm-9">
+                                {% if visit.is_emergency %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Yes</span>
+                                {% else %}
+                                    <span class="text-muted">No</span>
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-3">Payment</dt>
+                            <dd class="col-sm-9">
+                                {% if consult_invoice %}
+                                    {% if consult_invoice.status == 'PAID' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            Paid ({{ consult_invoice.get_payer_type_display }})
+                                        </span>
+                                    {% elif consult_invoice.status == 'PARTIAL' %}
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                            Partially paid – Balance {{ consult_invoice.balance }}
+                                        </span>
+                                    {% elif consult_invoice.status == 'UNPAID' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                            Not paid
+                                        </span>
+                                    {% elif consult_invoice.status == 'CANCELLED' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            Cancelled
+                                        </span>
+                                    {% endif %}
+
+                                    <a href="{% url 'web:invoice_detail' consult_invoice.pk %}"
+                                       class="badge bg-light text-primary border border-primary-subtle ms-1 text-decoration-none no-print">
+                                        View invoice
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                        Not billed
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- CLINICAL NOTES -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-uppercase text-muted small mb-0">Clinical notes</h6>
+
+                            <span class="no-print">
+                                {% if consult_invoice and consult_invoice.status == 'PAID' %}
+                                    <a href="{% url 'web:opd_visit_clinical_edit' visit.pk %}" class="btn btn-sm btn-outline-success">
+                                        <i class="fa-solid fa-eye me-1"></i> Update Eye Record
+                                    </a>
+                                {% else %}
+                                    <a class="btn btn-sm btn-outline-success disabled" href="#"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="Complete consultation payment before updating eye record">
+                                        <i class="fa-solid fa-eye me-1"></i> Update Eye Record
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <p class="small mb-2">
+                            <strong>Diagnosis summary:</strong><br>
+                            {{ visit.diagnosis_summary|default:"—" }}
+                        </p>
+                        <p class="small mb-0">
+                            <strong>Notes:</strong><br>
+                            {{ visit.clinical_notes|default:"No clinical notes recorded."|linebreaksbr }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- EYE CLINIC RECORD -->
+                {% if eye_exam %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted small mb-3">
+                                {{ clinic.name|default:visit.clinic.name }} – Eye clinic record
+                            </h6>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">History of present illness</strong>
+                                    <div class="small text-muted">{{ eye_exam.history_present_illness|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Ocular history</strong>
+                                    <div class="small text-muted">{{ eye_exam.ocular_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Medical history</strong>
+                                    <div class="small text-muted">{{ eye_exam.medical_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Medication history</strong>
+                                    <div class="small text-muted">{{ eye_exam.medication_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong class="small d-block mb-1">Allergy history</strong>
+                                    <div class="small text-muted">{{ eye_exam.allergy_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong class="small d-block mb-1">Family history</strong>
+                                    <div class="small text-muted">{{ eye_exam.family_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong class="small d-block mb-1">Social history</strong>
+                                    <div class="small text-muted">{{ eye_exam.social_history|default:"—"|linebreaksbr }}</div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <h6 class="text-uppercase text-muted small mb-2">Visual acuity</h6>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th></th>
+                                            <th>OD</th>
+                                            <th>OS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        <tr>
+                                            <td>Unaided VA</td>
+                                            <td>{{ eye_exam.unaided_va_od|default:"—" }}</td>
+                                            <td>{{ eye_exam.unaided_va_os|default:"—" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pinhole VA</td>
+                                            <td>{{ eye_exam.pinhole_va_od|default:"—" }}</td>
+                                            <td>{{ eye_exam.pinhole_va_os|default:"—" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>With glasses VA</td>
+                                            <td>{{ eye_exam.with_glasses_va_od|default:"—" }}</td>
+                                            <td>{{ eye_exam.with_glasses_va_os|default:"—" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Near vision</td>
+                                            <td>{{ eye_exam.near_va_od|default:"—" }}</td>
+                                            <td>{{ eye_exam.near_va_os|default:"—" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Best corrected VA</td>
+                                            <td>{{ eye_exam.best_corrected_va_od|default:"—" }}</td>
+                                            <td>{{ eye_exam.best_corrected_va_os|default:"—" }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted small mb-2">Refraction</h6>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Auto refraction OD</strong>
+                                    <div class="small text-muted">{{ eye_exam.auto_refraction_od|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Auto refraction OS</strong>
+                                    <div class="small text-muted">{{ eye_exam.auto_refraction_os|default:"—" }}</div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Sphere OD</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_sphere_od|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Cyl OD</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_cyl_od|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Axis OD</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_axis_od|default:"—" }}</div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Sphere OS</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_sphere_os|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Cyl OS</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_cyl_os|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="small d-block mb-1">Axis OS</strong>
+                                    <div class="small text-muted">{{ eye_exam.subjective_axis_os|default:"—" }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <strong class="small d-block mb-1">Add power</strong>
+                                    <div class="small text-muted">{{ eye_exam.add_power|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-9">
+                                    <strong class="small d-block mb-1">Final Rx notes</strong>
+                                    <div class="small text-muted">{{ eye_exam.final_rx_notes|default:"—"|linebreaksbr }}</div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted small mb-2">IOP</h6>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <strong class="small d-block mb-1">IOP OD</strong>
+                                    <div class="small text-muted">{{ eye_exam.iop_od|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="small d-block mb-1">IOP OS</strong>
+                                    <div class="small text-muted">{{ eye_exam.iop_os|default:"—" }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Method</strong>
+                                    <div class="small text-muted">{{ eye_exam.get_iop_method_display|default:"—" }}</div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted small mb-2">Ocular examination</h6>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Structure</th>
+                                            <th>OD</th>
+                                            <th>OS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        <tr><td>Eyelid</td><td>{{ eye_exam.get_eyelid_od_display|default:"—" }}</td><td>{{ eye_exam.get_eyelid_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Conjunctiva</td><td>{{ eye_exam.get_conjunctiva_od_display|default:"—" }}</td><td>{{ eye_exam.get_conjunctiva_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Cornea</td><td>{{ eye_exam.get_cornea_od_display|default:"—" }}</td><td>{{ eye_exam.get_cornea_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Anterior chamber</td><td>{{ eye_exam.get_ac_od_display|default:"—" }}</td><td>{{ eye_exam.get_ac_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Pupil</td><td>{{ eye_exam.get_pupil_od_display|default:"—" }}</td><td>{{ eye_exam.get_pupil_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Iris</td><td>{{ eye_exam.get_iris_od_display|default:"—" }}</td><td>{{ eye_exam.get_iris_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Lens</td><td>{{ eye_exam.get_lens_od_display|default:"—" }}</td><td>{{ eye_exam.get_lens_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Vitreous</td><td>{{ eye_exam.get_vitreous_od_display|default:"—" }}</td><td>{{ eye_exam.get_vitreous_os_display|default:"—" }}</td></tr>
+                                        <tr><td>Fundus / Retina</td><td>{{ eye_exam.get_fundus_od_display|default:"—" }}</td><td>{{ eye_exam.get_fundus_os_display|default:"—" }}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Slit lamp notes</strong>
+                                    <div class="small text-muted">{{ eye_exam.slit_lamp_notes|default:"—"|linebreaksbr }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong class="small d-block mb-1">Posterior segment notes</strong>
+                                    <div class="small text-muted">{{ eye_exam.posterior_segment_notes|default:"—"|linebreaksbr }}</div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted small mb-2">Investigations</h6>
+                            <div class="small mb-3">
+                                {% if eye_exam.need_oct %}<span class="badge bg-light text-dark border me-1">OCT</span>{% endif %}
+                                {% if eye_exam.need_b_scan %}<span class="badge bg-light text-dark border me-1">B-scan</span>{% endif %}
+                                {% if eye_exam.need_visual_field %}<span class="badge bg-light text-dark border me-1">Visual field</span>{% endif %}
+                                {% if eye_exam.need_fundus_photo %}<span class="badge bg-light text-dark border me-1">Fundus photo</span>{% endif %}
+                                {% if eye_exam.need_topography %}<span class="badge bg-light text-dark border me-1">Topography</span>{% endif %}
+                                {% if eye_exam.need_pachymetry %}<span class="badge bg-light text-dark border me-1">Pachymetry</span>{% endif %}
+                                {% if eye_exam.need_blood_sugar %}<span class="badge bg-light text-dark border me-1">Blood sugar</span>{% endif %}
+                                {% if not eye_exam.need_oct and not eye_exam.need_b_scan and not eye_exam.need_visual_field and not eye_exam.need_fundus_photo and not eye_exam.need_topography and not eye_exam.need_pachymetry and not eye_exam.need_blood_sugar %}
+                                    <span class="text-muted">No investigations selected.</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="small mb-3">
+                                <strong>Investigation notes:</strong><br>
+                                {{ eye_exam.investigation_notes|default:"—"|linebreaksbr }}
+                            </p>
+
+                            <h6 class="text-uppercase text-muted small mb-2">Diagnosis & Management</h6>
+                            <p class="small mb-1"><strong>Primary diagnosis:</strong> {{ eye_exam.primary_diagnosis|default:"—" }}</p>
+                            <p class="small mb-1"><strong>Secondary diagnosis:</strong> {{ eye_exam.secondary_diagnosis|default:"—" }}</p>
+                            <p class="small mb-1"><strong>Management plan:</strong> {{ eye_exam.get_management_plan_display|default:"—" }}</p>
+                            <p class="small mb-1"><strong>Review date:</strong> {{ eye_exam.review_date|default:"—" }}</p>
+                            <p class="small mb-1"><strong>Referred to:</strong> {{ eye_exam.referred_to|default:"—" }}</p>
+                            <p class="small mb-0"><strong>Management notes:</strong><br>{{ eye_exam.management_notes|default:"—"|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- LAB INVESTIGATIONS -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted small mb-0">Lab investigations</h6>
+
+                            <span class="no-print">
+                                {% if consult_invoice and consult_invoice.status == 'PAID' and can_lab %}
+                                    <a href="{% url 'web:lab_order_create' %}?visit={{ visit.pk %}" class="btn btn-xs btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-flask-vial me-1"></i> New Lab Order
+                                    </a>
+                                {% else %}
+                                    <a class="btn btn-xs btn-sm btn-outline-primary disabled" href="#"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="{% if not can_lab %}No permission for lab{% else %}Complete payment first{% endif %}">
+                                        <i class="fa-solid fa-flask-vial me-1"></i> New Lab Order
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if not can_lab %}
+                            <p class="text-muted small mb-0">
+                                You don’t have permission to view lab orders for this visit.
+                            </p>
+                        {% else %}
+                            {% if lab_orders %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Order</th>
+                                            <th>Tests & results</th>
+                                            <th>Status</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for o in lab_orders %}
+                                            <tr>
+                                                <td class="small">
+                                                    <a class="no-print" href="{% url 'web:lab_order_detail' o.pk %}"><strong>#{{ o.id }}</strong></a>
+                                                    <strong class="d-print-inline d-none">#{{ o.id }}</strong>
+                                                    <br>
+                                                    <span class="text-muted">
+                                                        {{ o.created_at|date:"d M Y" }} {{ o.created_at|time:"H:i" }}
+                                                    </span><br>
+                                                    <span class="text-muted small">Priority: {{ o.get_priority_display }}</span>
+                                                </td>
+                                                <td class="small">
+                                                    {% for item in o.items.all %}
+                                                        <strong>{{ item.test.code }}</strong> – {{ item.test.name }}<br>
+                                                        {% if item.result_value or item.result_text %}
+                                                            <span>
+                                                                {% if item.result_value is not None %}
+                                                                    {{ item.result_value }}{% if item.unit %} {{ item.unit }}{% endif %}
+                                                                {% endif %}
+                                                                {% if item.result_text %}
+                                                                    {% if item.result_value is not None %} · {% endif %}
+                                                                    {{ item.result_text }}
+                                                                {% endif %}
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="text-muted">Result pending</span>
+                                                        {% endif %}
+                                                        {% if item.result_flag %}
+                                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">
+                                                                {{ item.get_result_flag_display }}
+                                                            </span>
+                                                        {% endif %}
+                                                        <br>
+                                                    {% empty %}
+                                                        <span class="text-muted">No tests attached.</span>
+                                                    {% endfor %}
+                                                </td>
+                                                <td class="small">
+                                                    {% if o.status == "PENDING" %}
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                                                    {% elif o.status == "IN_PROGRESS" %}
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In progress</span>
+                                                    {% elif o.status == "COMPLETED" %}
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Cancelled</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted small mb-0">No lab orders recorded for this visit yet.</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- PRESCRIPTIONS -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted small mb-0">Prescriptions</h6>
+
+                            <span class="no-print">
+                                {% if consult_invoice and consult_invoice.status == 'PAID' and can_pharmacy %}
+                                    <a href="{% url 'web:prescription_create_from_visit' visit.pk %}" class="btn btn-xs btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-prescription me-1"></i> New Prescription
+                                    </a>
+                                {% else %}
+                                    <a class="btn btn-xs btn-sm btn-outline-primary disabled" href="#"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="{% if not can_pharmacy %}No permission to create prescriptions{% else %}Complete payment first{% endif %}">
+                                        <i class="fa-solid fa-prescription me-1"></i> New Prescription
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if not can_rx_view and not can_pharmacy %}
+                            <p class="text-muted small mb-0">
+                                You don’t have permission to view prescriptions for this visit.
+                            </p>
+                        {% else %}
+                            {% if prescriptions %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                        <thead class="table-light small">
+                                        <tr>
+                                            <th>Rx #</th>
+                                            <th>Summary</th>
+                                            <th>Status</th>
+                                            <th class="text-end no-print">Actions</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody class="small">
+                                        {% for rx in prescriptions %}
+                                            <tr>
+                                                <td>
+                                                    <a class="no-print" href="{% url 'web:prescription_detail' rx.pk %}"><strong>#{{ rx.pk }}</strong></a>
+                                                    <strong class="d-print-inline d-none">#{{ rx.pk }}</strong>
+                                                    <br>
+                                                    <span class="text-muted">{{ rx.created_at|date:"d M Y H:i" }}</span><br>
+                                                    <span class="text-muted small">Items: {{ rx.items.count }}</span>
+                                                </td>
+                                                <td>
+                                                    <div><strong>Indication:</strong> {{ rx.indication|default:"—" }}</div>
+                                                    <div class="mt-1">
+                                                        {% for item in rx.items.all %}
+                                                            <div class="text-muted">
+                                                                {{ item.drug.name }}
+                                                                {% if item.drug.strength %} – {{ item.drug.strength }}{% endif %}
+                                                                · {{ item.dose }} · {{ item.frequency }}
+                                                                {% if item.duration_days %} ({{ item.duration_days }} days){% endif %}
+                                                                – {{ item.quantity_dispensed }}/{{ item.quantity_prescribed }}
+                                                            </div>
+                                                        {% empty %}
+                                                            <span class="text-muted">No items.</span>
+                                                        {% endfor %}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="mb-1">
+                                                        {% if rx.priority == "URGENT" %}
+                                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Urgent</span>
+                                                        {% else %}
+                                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Routine</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div>
+                                                        {% if rx.status == "PENDING" %}
+                                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                                                        {% elif rx.status == "PARTIAL" %}
+                                                            <span class="badge bg-info-subtle text-info border border-info-subtle">Partial</span>
+                                                        {% elif rx.status == "DISPENSED" %}
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Dispensed</span>
+                                                        {% else %}
+                                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Cancelled</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                                <td class="text-end no-print">
+                                                    <a href="{% url 'web:prescription_detail' rx.pk %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa-regular fa-eye"></i>
+                                                    </a>
+
+                                                    {% if rx.status == "PENDING" or rx.status == "PARTIAL" %}
+                                                        {% if consult_invoice and consult_invoice.status == 'PAID' and can_rx_view %}
+                                                            <a href="{% url 'web:prescription_dispense' rx.pk %}" class="btn btn-sm btn-primary">
+                                                                <i class="fa-solid fa-pills"></i>
+                                                            </a>
+                                                        {% else %}
+                                                            <a class="btn btn-sm btn-primary disabled" href="#"
+                                                               tabindex="-1" aria-disabled="true"
+                                                               title="{% if not can_rx_view %}No permission to dispense{% else %}Complete payment first{% endif %}">
+                                                                <i class="fa-solid fa-pills"></i>
+                                                            </a>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted small mb-0">No prescriptions recorded for this visit yet.</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-12 col-xl-4">
+
+                <!-- VITALS -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-uppercase text-muted small mb-0">Vitals</h6>
+
+                            <span class="no-print">
+                                {% if consult_invoice and consult_invoice.status == 'PAID' %}
+                                    <a href="{% url 'web:opd_visit_triage_edit' visit.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-stethoscope me-1"></i> Update Vitals
+                                    </a>
+                                {% else %}
+                                    <a class="btn btn-sm btn-outline-primary disabled" href="#"
+                                       tabindex="-1" aria-disabled="true"
+                                       title="Complete consultation payment before updating vitals">
+                                        <i class="fa-solid fa-stethoscope me-1"></i> Update Vitals
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <dl class="row small mb-0">
+                            <dt class="col-6">Height (cm)</dt><dd class="col-6 text-end">{{ visit.height_cm|default:"—" }}</dd>
+                            <dt class="col-6">Weight (kg)</dt><dd class="col-6 text-end">{{ visit.weight_kg|default:"—" }}</dd>
+                            <dt class="col-6">Temperature (°C)</dt><dd class="col-6 text-end">{{ visit.temperature_c|default:"—" }}</dd>
+                            <dt class="col-6">Pulse (bpm)</dt><dd class="col-6 text-end">{{ visit.pulse_rate|default:"—" }}</dd>
+                            <dt class="col-6">Resp. rate</dt><dd class="col-6 text-end">{{ visit.respiratory_rate|default:"—" }}</dd>
+                            <dt class="col-6">BP</dt>
+                            <dd class="col-6 text-end">
+                                {% if visit.bp_systolic and visit.bp_diastolic %}{{ visit.bp_systolic }}/{{ visit.bp_diastolic }}{% else %}—{% endif %}
+                            </dd>
+                            <dt class="col-6">SpO₂ (%)</dt><dd class="col-6 text-end">{{ visit.spo2|default:"—" }}</dd>
+                            <dt class="col-6">RBS (mmol/L)</dt><dd class="col-6 text-end">{{ visit.rbs_mmol_l|default:"—" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- META -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-3">Meta</h6>
+                        <p class="small mb-1"><strong>Visit date:</strong> {{ visit.visit_date|date:"d M Y" }}</p>
+                        <p class="small mb-1"><strong>Arrival time:</strong> {% if visit.arrival_time %}{{ visit.arrival_time|time:"H:i" }}{% else %}—{% endif %}</p>
+                        <p class="small mb-1"><strong>Queue number:</strong> {{ visit.queue_number|default:"—" }}</p>
+                        <p class="small mb-0 text-muted">
+                            Created: {{ visit.created_at|date:"d M Y H:i" }}<br>
+                            Updated: {{ visit.updated_at|date:"d M Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    {% if is_print %}
+        <script>
+            window.addEventListener("load", function () {
+                window.print();
+            });
+        </script>
+
+        <style>
+            .no-print { display: none !important; }
+        </style>
+    {% endif %}
+
+    <style>
+        @media print {
+            body * { visibility: hidden !important; }
+            #print-area, #print-area * { visibility: visible !important; }
+            #print-area {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+            }
+            .no-print { display: none !important; }
+            a[href]:after { content: "" !important; }
+        }
+    </style>
+
+    {% endwith %}
+    {% endif %}
+</div>
+{% endblock %}

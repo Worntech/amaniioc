@@ -1,0 +1,113 @@
+{% extends "web/base.html" %}
+
+{% block title %}Clinics | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ===== PERMISSION GATE (VIEW LIST) ===== #}
+    {% if not perms.web.clinic_list %}
+        <div class="alert alert-warning small mb-0">
+            You don't have permission to view clinics.
+        </div>
+    {% else %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">OPD & Clinics</h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    Overview of all outpatient clinics and today's patient load.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex gap-2">
+                {% if perms.web.clinic_create %}
+                    <a href="{% url 'web:clinic_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-plus me-1"></i> Add Clinic
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            {% for clinic in clinics %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="mb-0">{{ clinic.name }}</h5>
+                                    <small class="text-muted">
+                                        {{ clinic.get_category_display }}{% if clinic.default_location %} · {{ clinic.default_location }}{% endif %}
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                    {{ clinic.code }}
+                                </span>
+                            </div>
+
+                            {% if clinic.description %}
+                                <p class="small text-muted mb-3">{{ clinic.description }}</p>
+                            {% endif %}
+
+                            <div class="row text-center small mb-3">
+                                <div class="col">
+                                    <div class="fw-semibold">{{ clinic.todays_visits|default:0 }}</div>
+                                    <div class="text-muted">Today's visits</div>
+                                </div>
+                                <div class="col">
+                                    <div class="fw-semibold">{{ clinic.waiting_count|default:0 }}</div>
+                                    <div class="text-muted">Waiting</div>
+                                </div>
+                                <div class="col">
+                                    <div class="fw-semibold">{{ clinic.in_consult_count|default:0 }}</div>
+                                    <div class="text-muted">In consult</div>
+                                </div>
+                                <div class="col">
+                                    <div class="fw-semibold">{{ clinic.completed_count|default:0 }}</div>
+                                    <div class="text-muted">Completed</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Today: {{ today|date:"d M Y" }}
+                                </small>
+
+                                <div class="btn-group btn-group-sm">
+                                    {% if perms.web.clinic_detail %}
+                                        <a href="{% url 'web:clinic_detail' clinic.pk %}"
+                                           class="btn btn-outline-primary">
+                                            Open clinic
+                                        </a>
+                                    {% endif %}
+
+                                    {% if perms.web.clinic_update %}
+                                        <a href="{% url 'web:clinic_update' clinic.pk %}"
+                                           class="btn btn-outline-secondary">
+                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">
+                        No clinics configured yet.
+                        {% if perms.web.clinic_create %}
+                            Click <strong>Add Clinic</strong> to create one.
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

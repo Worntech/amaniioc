@@ -1,0 +1,148 @@
+{% extends "web/base.html" %}
+{% block title %}Laboratory Report | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  {# ✅ Permission warning #}
+  {% if not perms.web.lab_report %}
+    <div class="alert alert-warning small shadow-sm mb-3">
+      <i class="fa-solid fa-lock me-1"></i>
+      You can view this report, but you don’t have permission to access Laboratory Report features.
+    </div>
+  {% endif %}
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <div>
+      <h1 class="page-title mb-1">Laboratory Report</h1>
+      <p class="text-muted mb-0" style="font-size:.9rem;">
+        Period: <strong>{{ period_label }}</strong> ({{ start_date }} → {{ end_date }})
+      </p>
+    </div>
+
+    {# ✅ Filters guarded (disable when no permission) #}
+    <form method="get" class="d-flex gap-2 mt-2 mt-md-0">
+      <fieldset class="d-flex gap-2 m-0 p-0 border-0"
+                {% if not perms.web.lab_report %}disabled{% endif %}>
+        <select name="period" class="form-select form-select-sm">
+          <option value="day" {% if period == "day" %}selected{% endif %}>Today</option>
+          <option value="week" {% if period == "week" %}selected{% endif %}>Last 7 days</option>
+          <option value="month" {% if period == "month" %}selected{% endif %}>Last 30 days</option>
+          <option value="quarter" {% if period == "quarter" %}selected{% endif %}>Last 90 days</option>
+          <option value="half" {% if period == "half" %}selected{% endif %}>Last 180 days</option>
+          <option value="year" {% if period == "year" %}selected{% endif %}>Last 12 months</option>
+        </select>
+        <button class="btn btn-sm btn-primary" type="submit">
+          Apply
+        </button>
+      </fieldset>
+
+      {% if not perms.web.lab_report %}
+        <button class="btn btn-sm btn-primary" type="button" disabled
+                title="No permission to apply filters">
+          Apply
+        </button>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">Orders (period)</div>
+        <div class="fs-4 fw-bold">{{ total_orders }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">Pending Items</div>
+        <div class="fs-4 fw-bold">{{ pending_items }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h2 class="h6 mb-2">Trend (Last 7 days)</h2>
+        <canvas id="labTrend" style="max-height:220px;"></canvas>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h2 class="h6 mb-2">Orders by Status</h2>
+      <table class="table table-sm mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Status</th>
+            <th class="text-end">Count</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          {% for r in by_status %}
+            <tr>
+              <td>{{ r.status|default:"—" }}</td>
+              <td class="text-end fw-semibold">{{ r.count }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="2" class="text-center text-muted py-3">No data.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2 class="h6 mb-2">Recent Lab Orders</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Patient</th>
+              <th>Clinic</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            {% for o in recent_orders %}
+              <tr>
+                <td>{{ o.created_at|date:"d M Y H:i" }}</td>
+                <td>{{ o.patient }}</td>
+                <td>{{ o.clinic|default:"—" }}</td>
+                <td>{{ o.status|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">No lab orders.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if perms.web.lab_report %}
+<script>
+(function(){
+  const ctx = document.getElementById("labTrend");
+  if(!ctx) return;
+  const labels = {{ chart_labels|safe }};
+  const data = {{ chart_data|safe }};
+  new Chart(ctx, {
+    type:"bar",
+    data:{ labels, datasets:[{ label:"Orders", data }] },
+    options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
+

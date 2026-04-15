@@ -1,0 +1,171 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Lab Order | AMANI IOC HMS{% else %}Edit Lab Order | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD: lazima awe na permission ya ku-access lab orders #}
+    {% if not perms.web.lab_order_list %}
+        <div class="alert alert-danger small">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to access lab orders.
+        </div>
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11 col-xxl-10">
+
+                <!-- PAGE HEADER -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                New Lab Order
+                            {% else %}
+                                Edit Lab Order #{{ order.pk }}
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Select patient, link visit and choose tests to be performed.
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        <a href="{% url 'web:lab_order_list' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to orders
+                        </a>
+                    </div>
+                </div>
+
+                {% if origin_visit %}
+                    <div class="alert alert-info small">
+                        Linked to visit
+                        {% if perms.web.opd_visit_list %}
+                            <a href="{% url 'web:opd_visit_detail' origin_visit.pk %}">
+                                #{{ origin_visit.pk }} – {{ origin_visit.clinic.name }}
+                            </a>
+                        {% else %}
+                            <span class="fw-semibold">#{{ origin_visit.pk }} – {{ origin_visit.clinic.name }}</span>
+                            <span class="text-muted">(no permission to open visit)</span>
+                        {% endif %}
+                        for patient <strong>{{ origin_visit.patient }}</strong>.
+                    </div>
+                {% endif %}
+
+                {# ⚠️ tests catalog permission #}
+                {% if not perms.web.lab_test_list %}
+                    <div class="alert alert-warning small">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        You don’t have permission to access lab test catalog (<code>lab_test_list</code>).
+                        Test selection is disabled.
+                    </div>
+                {% endif %}
+
+                <!-- FORM CARD -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Patient</label>
+                                    {{ form.patient }}
+                                    <div class="text-danger small">{{ form.patient.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Clinic</label>
+                                    {{ form.clinic }}
+                                    <div class="text-danger small">{{ form.clinic.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Visit (optional)</label>
+                                    {{ form.visit }}
+                                    <div class="text-danger small">{{ form.visit.errors }}</div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label small">Priority</label>
+                                    {{ form.priority }}
+                                    <div class="text-danger small">{{ form.priority.errors }}</div>
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label small">Provisional diagnosis</label>
+                                    {{ form.provisional_diagnosis }}
+                                    <div class="text-danger small">{{ form.provisional_diagnosis.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Clinical notes for lab</label>
+                                    {{ form.clinical_notes }}
+                                    <div class="text-danger small">{{ form.clinical_notes.errors }}</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- TESTS MULTI SELECT -->
+                            <h6 class="text-uppercase text-muted small mb-2">Requested tests</h6>
+
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    {% if perms.web.lab_test_list %}
+                                        {{ form.tests }}
+                                        <div class="text-danger small">{{ form.tests.errors }}</div>
+                                        {% if form.tests.help_text %}
+                                            <div class="form-text small">
+                                                {{ form.tests.help_text }}
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <select class="form-select" multiple disabled>
+                                            <option>Permission required: lab_test_list</option>
+                                        </select>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="small text-muted">
+                                        <strong>Tip:</strong> hold <kbd>Ctrl</kbd> (or <kbd>Cmd</kbd> on Mac)
+                                        to select multiple tests.
+                                        Order will be visible immediately on the laboratory dashboard.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:lab_order_list' %}" class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+
+                                {% if perms.web.lab_test_list %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        {% if mode == "create" %}Place Order{% else %}Update Order{% endif %}
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary btn-sm disabled"
+                                            tabindex="-1" aria-disabled="true"
+                                            title="You need lab_test_list permission to select tests">
+                                        {% if mode == "create" %}Place Order{% else %}Update Order{% endif %}
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+

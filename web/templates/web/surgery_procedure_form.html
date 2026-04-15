@@ -1,0 +1,243 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if is_edit %}
+        Edit surgery procedure | AMANI IOC HMS
+    {% else %}
+        New surgery procedure | AMANI IOC HMS
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ GUARD: lazima awe na permission ya kuona surgery procedures #}
+    {% if not perms.web.surgery_procedure_list %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view surgery procedures.
+        </div>
+        <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+
+    {% else %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">
+                    {% if is_edit %}
+                        Edit surgery procedure
+                    {% else %}
+                        New surgery procedure
+                    {% endif %}
+                </h1>
+                <p class="text-muted mb-0 small">
+                    Set code, jina na gharama ya procedure ya upasuaji.
+                </p>
+            </div>
+            <div class="mt-2 mt-md-0">
+                <a href="{% url 'web:surgery_procedure_list' %}"
+                   class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to list
+                </a>
+            </div>
+        </div>
+
+        {# ✅ Permission notice (view only) #}
+        {% if is_edit and not perms.web.surgery_procedure_update %}
+            <div class="alert alert-warning small shadow-sm mb-3">
+                <i class="fa-solid fa-lock me-1"></i>
+                You can view this form, but you don’t have permission to update surgery procedures.
+            </div>
+        {% elif not is_edit and not perms.web.surgery_procedure_create %}
+            <div class="alert alert-warning small shadow-sm mb-3">
+                <i class="fa-solid fa-lock me-1"></i>
+                You can view this form, but you don’t have permission to create surgery procedures.
+            </div>
+        {% endif %}
+
+        {# ✅ make a safe flag: can_submit (FIXED) #}
+        {% if is_edit %}
+            {% with can_submit=perms.web.surgery_procedure_update %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            <fieldset {% if not can_submit %}disabled{% endif %}>
+
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Code</label>
+                                        {{ form.code }}
+                                        {% if form.code.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.code.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label class="form-label small">Name</label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.name.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label small">Description</label>
+                                        {{ form.description }}
+                                        {% if form.description.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.description.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Default price</label>
+                                        {{ form.default_price }}
+                                        {% if form.default_price.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.default_price.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 d-flex align-items-center">
+                                        <div class="form-check mt-3">
+                                            {{ form.is_active }}
+                                            <label class="form-check-label small">Active</label>
+                                            {% if form.is_active.errors %}
+                                                <div class="text-danger small">
+                                                    {{ form.is_active.errors|striptags }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </fieldset>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:surgery_procedure_list' %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Cancel
+                                </a>
+
+                                {% if can_submit %}
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save changes
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-sm btn-primary disabled"
+                                            tabindex="-1" aria-disabled="true"
+                                            title="No permission to save changes">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save changes
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            {% endwith %}
+        {% else %}
+            {% with can_submit=perms.web.surgery_procedure_create %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            <fieldset {% if not can_submit %}disabled{% endif %}>
+
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Code</label>
+                                        {{ form.code }}
+                                        {% if form.code.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.code.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label class="form-label small">Name</label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.name.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label small">Description</label>
+                                        {{ form.description }}
+                                        {% if form.description.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.description.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Default price</label>
+                                        {{ form.default_price }}
+                                        {% if form.default_price.errors %}
+                                            <div class="text-danger small">
+                                                {{ form.default_price.errors|striptags }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 d-flex align-items-center">
+                                        <div class="form-check mt-3">
+                                            {{ form.is_active }}
+                                            <label class="form-check-label small">Active</label>
+                                            {% if form.is_active.errors %}
+                                                <div class="text-danger small">
+                                                    {{ form.is_active.errors|striptags }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </fieldset>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:surgery_procedure_list' %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Cancel
+                                </a>
+
+                                {% if can_submit %}
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save procedure
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-sm btn-primary disabled"
+                                            tabindex="-1" aria-disabled="true"
+                                            title="No permission to save procedure">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save procedure
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            {% endwith %}
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

@@ -1,0 +1,194 @@
+{% extends "web/base.html" %}
+
+{% block title %}Triage & Vitals – Visit #{{ visit.queue_number|default:visit.pk }} | Worntech HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ GUARD: must have permission to manage visits #}
+    {% if not perms.web.visit_register %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to record triage & vitals.
+        </div>
+
+    {% else %}
+
+        {# 🔒 OPTIONAL PAYMENT LOCK (same pattern as your visit detail page) #}
+        {% if not consult_invoice or consult_invoice.status != 'PAID' %}
+            <div class="alert alert-warning border-warning d-flex align-items-start mb-3 small shadow-sm">
+                <i class="fa-solid fa-triangle-exclamation me-2 mt-1"></i>
+                <div>
+                    <strong>Consultation payment pending.</strong><br>
+                    Triage & vitals are locked until the consultation invoice is fully paid.
+                    {% if consult_invoice %}
+                        <br>
+                        <a href="{% url 'web:invoice_detail' consult_invoice.pk %}" class="alert-link">
+                            Open invoice
+                            {% if consult_invoice.invoice_number %}
+                                #{{ consult_invoice.invoice_number }}
+                            {% else %}
+                                #{{ consult_invoice.id }}
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">
+                    Triage & vitals – Visit #{{ visit.queue_number|default:visit.pk }}
+                </h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    {{ visit.patient.full_name }} · {{ visit.clinic.name }} · {{ visit.visit_date|date:"d M Y" }}
+                </p>
+            </div>
+            <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap">
+                <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                </a>
+
+                {# Clear button locked if payment not paid #}
+                {% if consult_invoice and consult_invoice.status == 'PAID' %}
+                    <form method="post" action="{% url 'web:opd_visit_triage_clear' visit.pk %}"
+                          onsubmit="return confirm('Clear triage & vitals for this visit?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-regular fa-trash-can me-1"></i> Clear triage & vitals
+                        </button>
+                    </form>
+                {% else %}
+                    <button type="button" class="btn btn-sm btn-outline-danger disabled"
+                            tabindex="-1" aria-disabled="true"
+                            title="Complete consultation payment before clearing vitals">
+                        <i class="fa-regular fa-trash-can me-1"></i> Clear triage & vitals
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                {# Form locked if payment not paid #}
+                {% if consult_invoice and consult_invoice.status == 'PAID' %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger small">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <h6 class="text-uppercase text-muted small mb-2">Staff & emergency</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small">Doctor</label>
+                                {{ form.doctor }}
+                                <div class="text-danger small">{{ form.doctor.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Triage nurse</label>
+                                {{ form.triage_nurse }}
+                                <div class="text-danger small">{{ form.triage_nurse.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mt-4 pt-1">
+                                    {{ form.is_emergency }}
+                                    <label class="form-check-label small ms-1">
+                                        Emergency case
+                                    </label>
+                                    <div class="text-danger small">{{ form.is_emergency.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-2">
+                                <h6 class="text-uppercase text-muted small mb-2">Vitals</h6>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">Height (cm)</label>
+                                {{ form.height_cm }}
+                                <div class="text-danger small">{{ form.height_cm.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">Weight (kg)</label>
+                                {{ form.weight_kg }}
+                                <div class="text-danger small">{{ form.weight_kg.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">Temperature (°C)</label>
+                                {{ form.temperature_c }}
+                                <div class="text-danger small">{{ form.temperature_c.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">Pulse (bpm)</label>
+                                {{ form.pulse_rate }}
+                                <div class="text-danger small">{{ form.pulse_rate.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">Respiratory rate</label>
+                                {{ form.respiratory_rate }}
+                                <div class="text-danger small">{{ form.respiratory_rate.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">BP systolic</label>
+                                {{ form.bp_systolic }}
+                                <div class="text-danger small">{{ form.bp_systolic.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">BP diastolic</label>
+                                {{ form.bp_diastolic }}
+                                <div class="text-danger small">{{ form.bp_diastolic.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">SpO₂ (%)</label>
+                                {{ form.spo2 }}
+                                <div class="text-danger small">{{ form.spo2.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small">RBS (mmol/L)</label>
+                                {{ form.rbs_mmol_l }}
+                                <div class="text-danger small">{{ form.rbs_mmol_l.errors }}</div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Save triage & vitals
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="text-muted small">
+                        Triage & vitals form is locked. Complete consultation payment to continue.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

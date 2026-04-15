@@ -1,0 +1,4491 @@
+[
+{
+  "model": "web.department",
+  "pk": 1,
+  "fields": {
+    "name": "WORNTECH DEPARTMENT",
+    "code": "WORN-DEP",
+    "description": "HAKUNA MAELEZO"
+  }
+},
+{
+  "model": "web.patient",
+  "pk": 1,
+  "fields": {
+    "patient_number": "PT-000001",
+    "first_name": "JOSHUA",
+    "last_name": "SHOMI",
+    "other_names": "ELIA",
+    "gender": "M",
+    "date_of_birth": "1999-07-09",
+    "marital_status": "SINGLE",
+    "phone_number": "0748871218",
+    "alt_phone_number": "",
+    "email": "pngiliule09@gmail.com",
+    "national_id": "19970926531190000222",
+    "occupation": "TRADER",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "region": "Dodoma",
+    "country": "Tanzania",
+    "payer_type": "NHIF",
+    "nhif_number": "12345678766",
+    "nhif_scheme": "NHIF",
+    "next_of_kin_name": "BRIAN ELIA SHOMI",
+    "next_of_kin_relationship": "BROTHER",
+    "next_of_kin_phone": "074420077",
+    "registration_date": "2025-12-02T18:23:08.705Z",
+    "status": "ACTIVE",
+    "is_deleted": false,
+    "created_at": "2025-12-02T18:23:08.728Z",
+    "updated_at": "2025-12-10T10:44:18.682Z"
+  }
+},
+{
+  "model": "web.patient",
+  "pk": 2,
+  "fields": {
+    "patient_number": "PT-000002",
+    "first_name": "JUMA",
+    "last_name": "HASANI",
+    "other_names": "KIKOTI",
+    "gender": "M",
+    "date_of_birth": "1993-06-08",
+    "marital_status": "MARRIED",
+    "phone_number": "0769400959",
+    "alt_phone_number": "12345678",
+    "email": "pngiliule02@gmail.com",
+    "national_id": "19970926531190000222",
+    "occupation": "TRADER",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "region": "Dodoma",
+    "country": "Tanzania",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "nhif_scheme": "",
+    "next_of_kin_name": "FREE GOSPEL TV",
+    "next_of_kin_relationship": "BROTHER",
+    "next_of_kin_phone": "2345678",
+    "registration_date": "2025-12-22T13:04:35.365Z",
+    "status": "ACTIVE",
+    "is_deleted": false,
+    "created_at": "2025-12-22T13:04:35.381Z",
+    "updated_at": "2025-12-22T13:04:35.381Z"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 1,
+  "fields": {
+    "name": "EYES CLINIC",
+    "code": "1026",
+    "description": "This is clinic for eyes and each and every things is okey",
+    "is_active": true,
+    "consultation_fee": "0.00"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 2,
+  "fields": {
+    "name": "URINE CLINIC",
+    "code": "1027",
+    "description": "This is urine clinic for all patients welcome and enjoy the service",
+    "is_active": true,
+    "consultation_fee": "0.00"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 3,
+  "fields": {
+    "name": "GEN OPD CLINIC",
+    "code": "GEN-OPD",
+    "description": "Welcome to the gen opd tesing",
+    "is_active": true,
+    "consultation_fee": "30000.00"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 4,
+  "fields": {
+    "name": "GENW-MYOPD",
+    "code": "GENW-MYOPD",
+    "description": "WELCOMING OPD TEST",
+    "is_active": true,
+    "consultation_fee": "20000.00"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 5,
+  "fields": {
+    "name": "PIASON VITUS NGILIULE",
+    "code": "GEN-OPD-NEW",
+    "description": "WELCOME DESCRIPTION",
+    "is_active": true,
+    "consultation_fee": "0.00"
+  }
+},
+{
+  "model": "web.clinic",
+  "pk": 6,
+  "fields": {
+    "name": "HII NI CLINIC MPYA",
+    "code": "MPYA",
+    "description": "Jamani karibuni kwenye clinic yangu mpya",
+    "is_active": true,
+    "consultation_fee": "0.00"
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 1,
+  "fields": {
+    "clinic": 4,
+    "name": "EYE_CHECK",
+    "label": "EYE CHEKING",
+    "field_type": "TEXTAREA",
+    "required": true,
+    "help_text": "THIS IS FOE EYE CHECK",
+    "order": 1,
+    "show_in_summary": true,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 2,
+  "fields": {
+    "clinic": 4,
+    "name": "WELCOME",
+    "label": "URINE CHECK",
+    "field_type": "CHECKBOX",
+    "required": true,
+    "help_text": "HELPING",
+    "order": 1,
+    "show_in_summary": true,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 3,
+  "fields": {
+    "clinic": 4,
+    "name": "MULTSELECT",
+    "label": "THIS IS MULTSELECT",
+    "field_type": "MULTIPLE",
+    "required": true,
+    "help_text": "THIS IS MULTSELECT",
+    "order": 1,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 4,
+  "fields": {
+    "clinic": 5,
+    "name": "BP",
+    "label": "BP",
+    "field_type": "TEXT",
+    "required": true,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 5,
+  "fields": {
+    "clinic": 5,
+    "name": "SUGAR",
+    "label": "SUGAR",
+    "field_type": "TEXTAREA",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 6,
+  "fields": {
+    "clinic": 5,
+    "name": "TTTT",
+    "label": "TTTT",
+    "field_type": "CHECKBOX",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 7,
+  "fields": {
+    "clinic": 5,
+    "name": "GGGG",
+    "label": "GGGG",
+    "field_type": "SELECT",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 8,
+  "fields": {
+    "clinic": 3,
+    "name": "my_name",
+    "label": "my name",
+    "field_type": "MULTIPLE",
+    "required": false,
+    "help_text": "welcome help txt",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 9,
+  "fields": {
+    "clinic": 3,
+    "name": "haha",
+    "label": "wewe",
+    "field_type": "CHECKBOX",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 10,
+  "fields": {
+    "clinic": 3,
+    "name": "date",
+    "label": "date",
+    "field_type": "DATE",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 11,
+  "fields": {
+    "clinic": 3,
+    "name": "nam",
+    "label": "nam",
+    "field_type": "SELECT",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 12,
+  "fields": {
+    "clinic": 3,
+    "name": "long",
+    "label": "long",
+    "field_type": "TEXT",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": 5000,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 13,
+  "fields": {
+    "clinic": 3,
+    "name": "short",
+    "label": "short",
+    "field_type": "TEXT",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": 100,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfield",
+  "pk": 14,
+  "fields": {
+    "clinic": 3,
+    "name": "check",
+    "label": "check",
+    "field_type": "CHECKBOX",
+    "required": false,
+    "help_text": "",
+    "order": 0,
+    "show_in_summary": false,
+    "placeholder": "",
+    "default_value": "",
+    "text_max_length": null,
+    "text_pattern": "",
+    "textarea_rows": null,
+    "min_value": null,
+    "max_value": null,
+    "step": null,
+    "unit": "",
+    "min_date": null,
+    "max_date": null,
+    "allow_other": false,
+    "other_label": ""
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 1,
+  "fields": {
+    "field": 1,
+    "label": "EYE CHECK",
+    "value": "NONE",
+    "order": 1
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 2,
+  "fields": {
+    "field": 3,
+    "label": "MULTSELECT",
+    "value": "NONE",
+    "order": 1
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 3,
+  "fields": {
+    "field": 8,
+    "label": "paka",
+    "value": "paka",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 4,
+  "fields": {
+    "field": 8,
+    "label": "mamba",
+    "value": "mamba",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 5,
+  "fields": {
+    "field": 8,
+    "label": "kuku",
+    "value": "kuku",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 6,
+  "fields": {
+    "field": 8,
+    "label": "oya",
+    "value": "oya",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 7,
+  "fields": {
+    "field": 11,
+    "label": "nam",
+    "value": "nam",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 8,
+  "fields": {
+    "field": 11,
+    "label": "helo",
+    "value": "helo",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 9,
+  "fields": {
+    "field": 11,
+    "label": "welcome",
+    "value": "welcome",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 10,
+  "fields": {
+    "field": 11,
+    "label": "do",
+    "value": "do",
+    "order": 0
+  }
+},
+{
+  "model": "web.clinicfieldoption",
+  "pk": 11,
+  "fields": {
+    "field": 11,
+    "label": "dada",
+    "value": "dada",
+    "order": 0
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 4,
+  "fields": {
+    "visit": 2,
+    "field": 1,
+    "value": "WELCOME CHECKING MASTER"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 5,
+  "fields": {
+    "visit": 2,
+    "field": 3,
+    "value": "NONE"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 6,
+  "fields": {
+    "visit": 2,
+    "field": 2,
+    "value": "true"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 18,
+  "fields": {
+    "visit": 3,
+    "field": 4,
+    "value": "21"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 19,
+  "fields": {
+    "visit": 3,
+    "field": 6,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 35,
+  "fields": {
+    "visit": 4,
+    "field": 4,
+    "value": "45"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 36,
+  "fields": {
+    "visit": 4,
+    "field": 5,
+    "value": "SUGAR WELCOME TEST"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 37,
+  "fields": {
+    "visit": 4,
+    "field": 6,
+    "value": "true"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 38,
+  "fields": {
+    "visit": 12,
+    "field": 1,
+    "value": "eee"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 39,
+  "fields": {
+    "visit": 12,
+    "field": 3,
+    "value": "NONE"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 40,
+  "fields": {
+    "visit": 12,
+    "field": 2,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 43,
+  "fields": {
+    "visit": 14,
+    "field": 14,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 44,
+  "fields": {
+    "visit": 14,
+    "field": 9,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 45,
+  "fields": {
+    "visit": 14,
+    "field": 12,
+    "value": "welcoming the boss himself tupo hapa kukusaidia wewe mwanangu mzuri, usijali kuwa na amani"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 46,
+  "fields": {
+    "visit": 14,
+    "field": 8,
+    "value": "kuku,mamba,oya"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 47,
+  "fields": {
+    "visit": 14,
+    "field": 11,
+    "value": "dada"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 48,
+  "fields": {
+    "visit": 14,
+    "field": 13,
+    "value": "hoya welcome mwanangu mzuri sana kaka"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 49,
+  "fields": {
+    "visit": 15,
+    "field": 14,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 50,
+  "fields": {
+    "visit": 15,
+    "field": 9,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 51,
+  "fields": {
+    "visit": 16,
+    "field": 14,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 52,
+  "fields": {
+    "visit": 16,
+    "field": 9,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 53,
+  "fields": {
+    "visit": 17,
+    "field": 14,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 54,
+  "fields": {
+    "visit": 17,
+    "field": 9,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 55,
+  "fields": {
+    "visit": 18,
+    "field": 14,
+    "value": "false"
+  }
+},
+{
+  "model": "web.visitdynamicvalue",
+  "pk": 56,
+  "fields": {
+    "visit": 18,
+    "field": 9,
+    "value": "false"
+  }
+},
+{
+  "model": "web.ward",
+  "pk": 1,
+  "fields": {
+    "default_deposit_amount": "0.00",
+    "name": "WODI KUU",
+    "code": "SUR-MALE",
+    "ward_type": "MEDICAL",
+    "gender": "MALE",
+    "floor": "2nd flor",
+    "block": "Block A",
+    "capacity": 15,
+    "description": "This is ward for male only",
+    "is_active": true
+  }
+},
+{
+  "model": "web.bed",
+  "pk": 1,
+  "fields": {
+    "ward": 1,
+    "number": "1",
+    "label": "Bed 1",
+    "bed_type": "GENERAL",
+    "status": "OCCUPIED",
+    "is_active": true,
+    "notes": "near window"
+  }
+},
+{
+  "model": "web.bed",
+  "pk": 2,
+  "fields": {
+    "ward": 1,
+    "number": "2",
+    "label": "Bed 2",
+    "bed_type": "MATERNITY",
+    "status": "BLOCKED",
+    "is_active": true,
+    "notes": "NEAR DOOR"
+  }
+},
+{
+  "model": "web.bed",
+  "pk": 3,
+  "fields": {
+    "ward": 1,
+    "number": "3",
+    "label": "Bed 3",
+    "bed_type": "PRIVATE",
+    "status": "AVAILABLE",
+    "is_active": true,
+    "notes": "NEAR DOOR 1"
+  }
+},
+{
+  "model": "web.labtest",
+  "pk": 1,
+  "fields": {
+    "code": "URINE",
+    "name": "URINE TESTING",
+    "category": "HEMATOLOGY",
+    "sample_type": "URINE",
+    "default_unit": "mmol/l",
+    "reference_range": "4-10",
+    "tat_minutes": 60,
+    "price": "30000.00",
+    "description": "testing urine",
+    "is_active": true
+  }
+},
+{
+  "model": "web.labtest",
+  "pk": 2,
+  "fields": {
+    "code": "STOMACH",
+    "name": "STOMACH TESTING",
+    "category": "HEMATOLOGY",
+    "sample_type": "OTHER",
+    "default_unit": "mmol/l",
+    "reference_range": "4-10",
+    "tat_minutes": 60,
+    "price": "50000.00",
+    "description": "THIS IS STOMACH TESTING",
+    "is_active": true
+  }
+},
+{
+  "model": "web.labtest",
+  "pk": 3,
+  "fields": {
+    "code": "IMAGE TEST",
+    "name": "FREE GOSPEL TV",
+    "category": "OTHER",
+    "sample_type": "BLOOD",
+    "default_unit": "",
+    "reference_range": "",
+    "tat_minutes": 60,
+    "price": "0.00",
+    "description": "",
+    "is_active": true
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "test": 2,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "6",
+    "result_value": "0.15",
+    "result_text": "HAYA MATOKEO SIYO MAZURI DOCTOR MCHECK VIZURI SANA HUYO",
+    "result_flag": "OTHER",
+    "result_date": "2025-12-04T17:46:00Z",
+    "performed_by": 2,
+    "remarks": "AFANYIWE CHECKUP TENA KWA UFANIS ZAIDI"
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "test": 2,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "4",
+    "result_value": "1.00",
+    "result_text": "welcome",
+    "result_flag": "HIGH",
+    "result_date": "2025-12-05T08:38:00Z",
+    "performed_by": 2,
+    "remarks": "yes this is remark"
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 3,
+  "fields": {
+    "order": 2,
+    "test": 1,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "10",
+    "result_value": "6.00",
+    "result_text": "welcome result text",
+    "result_flag": "CRITICAL",
+    "result_date": "2025-12-05T08:39:00Z",
+    "performed_by": 2,
+    "remarks": "wel trained"
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 4,
+  "fields": {
+    "order": 3,
+    "test": 2,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "4-10",
+    "result_value": "3.00",
+    "result_text": "hellow welcome to the test",
+    "result_flag": "CRITICAL",
+    "result_date": "2025-12-24T18:38:00Z",
+    "performed_by": 2,
+    "remarks": "our remarks"
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 5,
+  "fields": {
+    "order": 3,
+    "test": 1,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "4-10",
+    "result_value": "5.00",
+    "result_text": "welcoming the boss him self",
+    "result_flag": "NORMAL",
+    "result_date": "2025-12-24T18:38:00Z",
+    "performed_by": 2,
+    "remarks": "remarks"
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 6,
+  "fields": {
+    "order": 4,
+    "test": 2,
+    "status": "COMPLETED",
+    "unit": "mmol/l",
+    "reference_range": "4-10",
+    "result_value": null,
+    "result_text": "",
+    "result_flag": "",
+    "result_date": null,
+    "performed_by": null,
+    "remarks": ""
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 7,
+  "fields": {
+    "order": 4,
+    "test": 1,
+    "status": "ORDERED",
+    "unit": "mmol/l",
+    "reference_range": "4-10",
+    "result_value": null,
+    "result_text": "",
+    "result_flag": "",
+    "result_date": null,
+    "performed_by": null,
+    "remarks": ""
+  }
+},
+{
+  "model": "web.laborderitem",
+  "pk": 8,
+  "fields": {
+    "order": 4,
+    "test": 3,
+    "status": "ORDERED",
+    "unit": "",
+    "reference_range": "",
+    "result_value": null,
+    "result_text": "",
+    "result_flag": "",
+    "result_date": null,
+    "performed_by": null,
+    "remarks": ""
+  }
+},
+{
+  "model": "web.store",
+  "pk": 1,
+  "fields": {
+    "code": "MAIN PHARMACY",
+    "name": "OUR PHARMACY",
+    "store_type": "PHARM",
+    "description": "HII NI PHARMACY MPYA",
+    "is_active": true
+  }
+},
+{
+  "model": "web.drug",
+  "pk": 1,
+  "fields": {
+    "code": "GEN-OPD",
+    "name": "DRUG NAME1",
+    "generic_name": "PARASETAMU",
+    "strength": "500 MG",
+    "form": "INJ",
+    "route": "SC",
+    "atc_code": "2111",
+    "unit": "tablet",
+    "pack_size": 1,
+    "price": "5000.00",
+    "min_stock_level": 20,
+    "max_stock_level": 40,
+    "reorder_level": 0,
+    "is_controlled": true,
+    "is_active": true,
+    "description": "HII NI DAWA KAKA YANGU"
+  }
+},
+{
+  "model": "web.stockbatch",
+  "pk": 1,
+  "fields": {
+    "drug": 1,
+    "store": 1,
+    "batch_no": "12/340",
+    "expiry_date": "2027-02-02",
+    "quantity": 400,
+    "unit_cost": "3000.00",
+    "created_at": "2025-12-05T07:01:09.275Z",
+    "is_active": true
+  }
+},
+{
+  "model": "web.stockbatch",
+  "pk": 2,
+  "fields": {
+    "drug": 1,
+    "store": 1,
+    "batch_no": "12/340",
+    "expiry_date": "2025-12-31",
+    "quantity": 1000,
+    "unit_cost": "3000.00",
+    "created_at": "2025-12-05T07:11:15.731Z",
+    "is_active": true
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 1,
+  "fields": {
+    "prescription": 1,
+    "drug": 1,
+    "dose": "1000 mg",
+    "frequency": "TDS",
+    "route": "IM",
+    "duration_days": 30,
+    "quantity_prescribed": "2.00",
+    "quantity_dispensed": "0.00",
+    "status": "CANCELLED",
+    "instructions": "After meals"
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 2,
+  "fields": {
+    "prescription": 2,
+    "drug": 1,
+    "dose": "1000 mg",
+    "frequency": "TDS",
+    "route": "",
+    "duration_days": 30,
+    "quantity_prescribed": "3.00",
+    "quantity_dispensed": "3.00",
+    "status": "DISPENSED",
+    "instructions": "After meals"
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 3,
+  "fields": {
+    "prescription": 2,
+    "drug": 1,
+    "dose": "3000",
+    "frequency": "BID",
+    "route": "",
+    "duration_days": 20,
+    "quantity_prescribed": "2.00",
+    "quantity_dispensed": "2.00",
+    "status": "DISPENSED",
+    "instructions": ""
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 4,
+  "fields": {
+    "prescription": 3,
+    "drug": 1,
+    "dose": "1000 mg",
+    "frequency": "TDS",
+    "route": "",
+    "duration_days": 24,
+    "quantity_prescribed": "2.00",
+    "quantity_dispensed": "0.00",
+    "status": "PENDING",
+    "instructions": "After meals"
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 5,
+  "fields": {
+    "prescription": 3,
+    "drug": 1,
+    "dose": "3000 mg",
+    "frequency": "BID",
+    "route": "",
+    "duration_days": 50,
+    "quantity_prescribed": "1.00",
+    "quantity_dispensed": "0.00",
+    "status": "PENDING",
+    "instructions": "after meal"
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 6,
+  "fields": {
+    "prescription": 4,
+    "drug": 1,
+    "dose": "1000 mg",
+    "frequency": "TDS",
+    "route": "",
+    "duration_days": 30,
+    "quantity_prescribed": "3.00",
+    "quantity_dispensed": "3.00",
+    "status": "DISPENSED",
+    "instructions": "After meals"
+  }
+},
+{
+  "model": "web.prescriptionitem",
+  "pk": 7,
+  "fields": {
+    "prescription": 4,
+    "drug": 1,
+    "dose": "3000 mg",
+    "frequency": "BID",
+    "route": "",
+    "duration_days": 35,
+    "quantity_prescribed": "2.00",
+    "quantity_dispensed": "2.00",
+    "status": "DISPENSED",
+    "instructions": "after meal"
+  }
+},
+{
+  "model": "web.prescription",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "clinic": 5,
+    "visit": 3,
+    "priority": "ROUTINE",
+    "indication": "this is first chief comlaint",
+    "notes": "TAFADHARI MPE HIZO DAWA KWA UANGALIFU SANA KAKA",
+    "status": "CANCELLED",
+    "created_at": "2025-12-05T07:03:50.055Z",
+    "updated_at": "2025-12-05T07:23:34.773Z"
+  }
+},
+{
+  "model": "web.prescription",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "clinic": 4,
+    "visit": 2,
+    "priority": "ROUTINE",
+    "indication": "this is first chief comlaint",
+    "notes": "majaribio haya sasa",
+    "status": "DISPENSED",
+    "created_at": "2025-12-09T07:12:51.066Z",
+    "updated_at": "2025-12-09T07:12:51.066Z"
+  }
+},
+{
+  "model": "web.prescription",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 14,
+    "priority": "ROUTINE",
+    "indication": "",
+    "notes": "",
+    "status": "PENDING",
+    "created_at": "2025-12-24T16:53:17.594Z",
+    "updated_at": "2025-12-24T16:53:17.594Z"
+  }
+},
+{
+  "model": "web.prescription",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 14,
+    "priority": "ROUTINE",
+    "indication": "",
+    "notes": "",
+    "status": "DISPENSED",
+    "created_at": "2025-12-24T17:05:20.204Z",
+    "updated_at": "2025-12-24T17:05:20.204Z"
+  }
+},
+{
+  "model": "web.prescription",
+  "pk": 5,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 14,
+    "priority": "ROUTINE",
+    "indication": "",
+    "notes": "",
+    "status": "CANCELLED",
+    "created_at": "2026-01-01T06:57:01.803Z",
+    "updated_at": "2026-01-01T06:57:01.803Z"
+  }
+},
+{
+  "model": "web.imagingtest",
+  "pk": 1,
+  "fields": {
+    "code": "IMAGE TEST",
+    "name": "OUR IMAGING TESTING",
+    "modality": "XRAY",
+    "body_part": "WHOLE BODY",
+    "price": "100000.00",
+    "default_duration_minutes": 15,
+    "description": "Welcoing our first image testing",
+    "is_active": true
+  }
+},
+{
+  "model": "web.imagingtest",
+  "pk": 2,
+  "fields": {
+    "code": "MY TEST",
+    "name": "MY TEST",
+    "modality": "OTHER",
+    "body_part": "WHOLE BODY",
+    "price": "250000.00",
+    "default_duration_minutes": 15,
+    "description": "",
+    "is_active": true
+  }
+},
+{
+  "model": "web.imagingorder",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "clinic": 4,
+    "visit": 2,
+    "priority": "ROUTINE",
+    "clinical_indication": "this is first chief comlaint",
+    "notes_to_radiology": "",
+    "status": "REPORTED",
+    "scheduled_datetime": null,
+    "performed_datetime": null,
+    "reported_datetime": "2025-12-09T10:17:39.948Z",
+    "ordered_by": null,
+    "reported_by": null,
+    "created_at": "2025-12-09T10:15:13.930Z",
+    "updated_at": "2025-12-09T10:17:39.948Z"
+  }
+},
+{
+  "model": "web.imagingorder",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 14,
+    "priority": "ROUTINE",
+    "clinical_indication": "",
+    "notes_to_radiology": "",
+    "status": "PENDING",
+    "scheduled_datetime": null,
+    "performed_datetime": null,
+    "reported_datetime": null,
+    "ordered_by": null,
+    "reported_by": null,
+    "created_at": "2025-12-24T16:14:50.606Z",
+    "updated_at": "2026-01-06T10:35:01.127Z"
+  }
+},
+{
+  "model": "web.imagingorderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "test": 1,
+    "body_side": "LEFT",
+    "additional_details": "welcoming test, hellow",
+    "findings": "hellow vipi findings",
+    "impression": "hii hapa ni impresion",
+    "recommendations": "recommendations kaka",
+    "status": "COMPLETED",
+    "performed_by": null,
+    "completed_at": "2025-12-09T10:17:39.929Z"
+  }
+},
+{
+  "model": "web.imagingorderitem",
+  "pk": 2,
+  "fields": {
+    "order": 1,
+    "test": 1,
+    "body_side": "LEFT",
+    "additional_details": "welcome kaka mchongo huu",
+    "findings": "na hii hapa findings",
+    "impression": "na hii hapa ni impresion",
+    "recommendations": "na hii ni recomendations kaka",
+    "status": "COMPLETED",
+    "performed_by": null,
+    "completed_at": "2025-12-09T10:17:39.936Z"
+  }
+},
+{
+  "model": "web.imagingorderitem",
+  "pk": 3,
+  "fields": {
+    "order": 2,
+    "test": 2,
+    "body_side": "BOTH",
+    "additional_details": "welcoming test, hellow",
+    "findings": "welcome kaka",
+    "impression": "kaka",
+    "recommendations": "welcome",
+    "status": "COMPLETED",
+    "performed_by": null,
+    "completed_at": "2026-01-06T10:35:01.111Z"
+  }
+},
+{
+  "model": "web.imagingorderitem",
+  "pk": 4,
+  "fields": {
+    "order": 2,
+    "test": 1,
+    "body_side": "RIGHT",
+    "additional_details": "WELCOME MY TESTING ISUE",
+    "findings": "",
+    "impression": "",
+    "recommendations": "",
+    "status": "PENDING",
+    "performed_by": null,
+    "completed_at": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 5,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000001",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "20000.00",
+    "balance": "-20000.00",
+    "notes": "",
+    "created_at": "2025-12-10T07:00:55.088Z",
+    "updated_at": "2025-12-10T08:14:49.890Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 6,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000002",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "60000.00",
+    "balance": "-60000.00",
+    "notes": "",
+    "created_at": "2025-12-10T08:09:24.795Z",
+    "updated_at": "2025-12-10T08:11:45.610Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 7,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000003",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "30000.00",
+    "balance": "-30000.00",
+    "notes": "",
+    "created_at": "2025-12-11T15:20:30.330Z",
+    "updated_at": "2025-12-11T15:33:03.031Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 8,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000004",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "0.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-22T10:30:18.376Z",
+    "updated_at": "2025-12-22T10:30:18.416Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 5,
+  "fields": {
+    "patient": 2,
+    "opd_visit": 9,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000005",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "0.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-22T17:35:54.384Z",
+    "updated_at": "2025-12-22T17:35:54.406Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 6,
+  "fields": {
+    "patient": 2,
+    "opd_visit": 10,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000006",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T10:47:18.318Z",
+    "updated_at": "2025-12-24T11:22:55.219Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 7,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 11,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000007",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T11:38:29.554Z",
+    "updated_at": "2025-12-25T04:41:34.787Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 8,
+  "fields": {
+    "patient": 2,
+    "opd_visit": 12,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000008",
+    "status": "PAID",
+    "subtotal": "20000.00",
+    "discount_amount": "0.00",
+    "total_amount": "20000.00",
+    "amount_paid": "20000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T11:40:46.834Z",
+    "updated_at": "2025-12-24T14:06:30.422Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 9,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 13,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000009",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T11:41:32.408Z",
+    "updated_at": "2025-12-25T04:38:49.774Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 10,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 14,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000010",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T11:42:25.524Z",
+    "updated_at": "2025-12-24T14:22:59.427Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 11,
+  "fields": {
+    "patient": 2,
+    "opd_visit": null,
+    "admission": 2,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "IPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000011",
+    "status": "PAID",
+    "subtotal": "20000.00",
+    "discount_amount": "0.00",
+    "total_amount": "20000.00",
+    "amount_paid": "20000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T12:49:54.319Z",
+    "updated_at": "2025-12-24T13:12:15.653Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 12,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": 4,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "IPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000012",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T14:24:15.633Z",
+    "updated_at": "2025-12-24T14:25:10.876Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 13,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": 5,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "IPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000013",
+    "status": "PAID",
+    "subtotal": "60000.00",
+    "discount_amount": "0.00",
+    "total_amount": "60000.00",
+    "amount_paid": "60000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T14:27:27.624Z",
+    "updated_at": "2025-12-24T14:27:37.726Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 14,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": 3,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "LAB",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000014",
+    "status": "PAID",
+    "subtotal": "80000.00",
+    "discount_amount": "0.00",
+    "total_amount": "80000.00",
+    "amount_paid": "80000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T15:21:09.766Z",
+    "updated_at": "2025-12-24T15:37:09.131Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 15,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": 2,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "IMG",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000015",
+    "status": "PAID",
+    "subtotal": "350000.00",
+    "discount_amount": "0.00",
+    "total_amount": "350000.00",
+    "amount_paid": "350000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T16:14:50.699Z",
+    "updated_at": "2025-12-24T16:17:09.716Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 16,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": 3,
+    "surgery_order": null,
+    "source": "PHARM",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000016",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "0.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T16:53:17.619Z",
+    "updated_at": "2025-12-24T16:53:17.658Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 17,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": 4,
+    "surgery_order": null,
+    "source": "PHARM",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000017",
+    "status": "PAID",
+    "subtotal": "25000.00",
+    "discount_amount": "0.00",
+    "total_amount": "25000.00",
+    "amount_paid": "25000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-24T17:05:20.221Z",
+    "updated_at": "2025-12-24T17:07:00.508Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 18,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": 1,
+    "source": "SURG",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000018",
+    "status": "PAID",
+    "subtotal": "400000.00",
+    "discount_amount": "0.00",
+    "total_amount": "400000.00",
+    "amount_paid": "400000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2025-12-25T13:05:52.778Z",
+    "updated_at": "2025-12-25T13:06:55.072Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 19,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": 5,
+    "surgery_order": null,
+    "source": "PHARM",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000019",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "0.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-01T06:57:01.813Z",
+    "updated_at": "2026-01-01T06:57:01.839Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 20,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": 2,
+    "source": "SURG",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000020",
+    "status": "CANCELLED",
+    "subtotal": "0.00",
+    "discount_amount": "0.00",
+    "total_amount": "0.00",
+    "amount_paid": "0.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-01T06:57:30.196Z",
+    "updated_at": "2026-01-01T06:57:30.216Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 21,
+  "fields": {
+    "patient": 2,
+    "opd_visit": 15,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000021",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-06T10:55:10.978Z",
+    "updated_at": "2026-01-06T17:18:08.691Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 22,
+  "fields": {
+    "patient": 2,
+    "opd_visit": 16,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "CASH",
+    "nhif_number": "",
+    "invoice_number": "INV-000022",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-06T10:55:21.758Z",
+    "updated_at": "2026-01-06T17:17:56.745Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 23,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 17,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000023",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-06T10:55:37.579Z",
+    "updated_at": "2026-01-06T17:17:39.547Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 24,
+  "fields": {
+    "patient": 1,
+    "opd_visit": 18,
+    "admission": null,
+    "lab_order": null,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "OPD",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000024",
+    "status": "PAID",
+    "subtotal": "30000.00",
+    "discount_amount": "0.00",
+    "total_amount": "30000.00",
+    "amount_paid": "30000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-06T10:56:24.749Z",
+    "updated_at": "2026-01-06T10:57:24.601Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoice",
+  "pk": 25,
+  "fields": {
+    "patient": 1,
+    "opd_visit": null,
+    "admission": null,
+    "lab_order": 4,
+    "imaging_order": null,
+    "prescription": null,
+    "surgery_order": null,
+    "source": "LAB",
+    "payer_type": "NHIF",
+    "nhif_number": "",
+    "invoice_number": "INV-000025",
+    "status": "PAID",
+    "subtotal": "80000.00",
+    "discount_amount": "0.00",
+    "total_amount": "80000.00",
+    "amount_paid": "80000.00",
+    "balance": "0.00",
+    "notes": "",
+    "created_at": "2026-01-06T17:20:51.956Z",
+    "updated_at": "2026-01-06T17:21:03.055Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 1,
+  "fields": {
+    "invoice": 1,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – HII NI CLINIC MPYA",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "",
+    "created_at": "2025-12-10T07:00:55.105Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 2,
+  "fields": {
+    "invoice": 2,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – HII NI CLINIC MPYA",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "",
+    "created_at": "2025-12-10T08:09:24.894Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 3,
+  "fields": {
+    "invoice": 3,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – HII NI CLINIC MPYA",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "",
+    "created_at": "2025-12-11T15:20:30.339Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 4,
+  "fields": {
+    "invoice": 4,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "",
+    "created_at": "2025-12-22T10:30:18.394Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 5,
+  "fields": {
+    "invoice": 5,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "",
+    "created_at": "2025-12-22T17:35:54.405Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 6,
+  "fields": {
+    "invoice": 6,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T10:47:18.335Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 7,
+  "fields": {
+    "invoice": 7,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T11:38:29.571Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 8,
+  "fields": {
+    "invoice": 8,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GENW-MYOPD",
+    "quantity": "1.00",
+    "unit_price": "20000.00",
+    "line_total": "20000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T11:40:46.838Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 9,
+  "fields": {
+    "invoice": 9,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T11:41:32.432Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 10,
+  "fields": {
+    "invoice": 10,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T11:42:25.541Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 11,
+  "fields": {
+    "invoice": 11,
+    "service_type": "IPD_ADMISSION",
+    "description": "Admission deposit – Ward WODI KUU",
+    "quantity": "1.00",
+    "unit_price": "20000.00",
+    "line_total": "20000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T12:49:54.336Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 12,
+  "fields": {
+    "invoice": 12,
+    "service_type": "IPD_ADMISSION",
+    "description": "Admission deposit – Ward WODI KUU",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T14:24:15.649Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 13,
+  "fields": {
+    "invoice": 13,
+    "service_type": "IPD_ADMISSION",
+    "description": "Admission deposit – Ward WODI KUU",
+    "quantity": "1.00",
+    "unit_price": "60000.00",
+    "line_total": "60000.00",
+    "related_code": "",
+    "created_at": "2025-12-24T14:27:27.641Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 14,
+  "fields": {
+    "invoice": 14,
+    "service_type": "LAB",
+    "description": "Lab test – STOMACH TESTING",
+    "quantity": "1.00",
+    "unit_price": "50000.00",
+    "line_total": "50000.00",
+    "related_code": "STOMACH",
+    "created_at": "2025-12-24T15:21:09.798Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 15,
+  "fields": {
+    "invoice": 14,
+    "service_type": "LAB",
+    "description": "Lab test – URINE TESTING",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "URINE",
+    "created_at": "2025-12-24T15:21:09.799Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 16,
+  "fields": {
+    "invoice": 15,
+    "service_type": "IMAGING",
+    "description": "Imaging – MY TEST",
+    "quantity": "1.00",
+    "unit_price": "250000.00",
+    "line_total": "250000.00",
+    "related_code": "MY TEST",
+    "created_at": "2025-12-24T16:14:50.830Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 17,
+  "fields": {
+    "invoice": 15,
+    "service_type": "IMAGING",
+    "description": "Imaging – OUR IMAGING TESTING",
+    "quantity": "1.00",
+    "unit_price": "100000.00",
+    "line_total": "100000.00",
+    "related_code": "IMAGE TEST",
+    "created_at": "2025-12-24T16:14:50.847Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 18,
+  "fields": {
+    "invoice": 16,
+    "service_type": "PHARMACY",
+    "description": "Drug – DRUG NAME1",
+    "quantity": "2.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "GEN-OPD",
+    "created_at": "2025-12-24T16:53:17.639Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 19,
+  "fields": {
+    "invoice": 16,
+    "service_type": "PHARMACY",
+    "description": "Drug – DRUG NAME1",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "GEN-OPD",
+    "created_at": "2025-12-24T16:53:17.647Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 20,
+  "fields": {
+    "invoice": 17,
+    "service_type": "PHARMACY",
+    "description": "Drug – DRUG NAME1",
+    "quantity": "3.00",
+    "unit_price": "5000.00",
+    "line_total": "15000.00",
+    "related_code": "GEN-OPD",
+    "created_at": "2025-12-24T17:05:20.254Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 21,
+  "fields": {
+    "invoice": 17,
+    "service_type": "PHARMACY",
+    "description": "Drug – DRUG NAME1",
+    "quantity": "2.00",
+    "unit_price": "5000.00",
+    "line_total": "10000.00",
+    "related_code": "GEN-OPD",
+    "created_at": "2025-12-24T17:05:20.254Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 22,
+  "fields": {
+    "invoice": 18,
+    "service_type": "SURGERY",
+    "description": "Surgery – LEG SURGERY",
+    "quantity": "1.00",
+    "unit_price": "400000.00",
+    "line_total": "400000.00",
+    "related_code": "LEGS",
+    "created_at": "2025-12-25T13:05:52.796Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 23,
+  "fields": {
+    "invoice": 21,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2026-01-06T10:55:11.007Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 24,
+  "fields": {
+    "invoice": 22,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2026-01-06T10:55:21.791Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 25,
+  "fields": {
+    "invoice": 23,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2026-01-06T10:55:37.588Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 26,
+  "fields": {
+    "invoice": 24,
+    "service_type": "OPD_CONSULT",
+    "description": "OPD consultation – GEN OPD CLINIC",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "",
+    "created_at": "2026-01-06T10:56:24.765Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 27,
+  "fields": {
+    "invoice": 25,
+    "service_type": "LAB",
+    "description": "Lab test – STOMACH TESTING",
+    "quantity": "1.00",
+    "unit_price": "50000.00",
+    "line_total": "50000.00",
+    "related_code": "STOMACH",
+    "created_at": "2026-01-06T17:20:51.986Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 28,
+  "fields": {
+    "invoice": 25,
+    "service_type": "LAB",
+    "description": "Lab test – URINE TESTING",
+    "quantity": "1.00",
+    "unit_price": "30000.00",
+    "line_total": "30000.00",
+    "related_code": "URINE",
+    "created_at": "2026-01-06T17:20:51.990Z"
+  }
+},
+{
+  "model": "web.billinginvoiceitem",
+  "pk": 29,
+  "fields": {
+    "invoice": 25,
+    "service_type": "LAB",
+    "description": "Lab test – FREE GOSPEL TV",
+    "quantity": "1.00",
+    "unit_price": "0.00",
+    "line_total": "0.00",
+    "related_code": "IMAGE TEST",
+    "created_at": "2026-01-06T17:20:52.002Z"
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 1,
+  "fields": {
+    "invoice": 2,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "123456",
+    "notes": "my payments",
+    "received_by": null,
+    "payment_date": "2025-12-10T08:10:00Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 2,
+  "fields": {
+    "invoice": 2,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "123456",
+    "notes": "my payments",
+    "received_by": null,
+    "payment_date": "2025-12-10T08:10:00Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 3,
+  "fields": {
+    "invoice": 1,
+    "method": "CASH",
+    "amount": "20000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-10T08:14:00Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 4,
+  "fields": {
+    "invoice": 3,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-11T15:32:00Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 5,
+  "fields": {
+    "invoice": 6,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T11:22:49Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 6,
+  "fields": {
+    "invoice": 11,
+    "method": "CASH",
+    "amount": "20000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T13:12:10Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 7,
+  "fields": {
+    "invoice": 8,
+    "method": "CASH",
+    "amount": "20000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T14:06:19Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 8,
+  "fields": {
+    "invoice": 10,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T14:22:56Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 9,
+  "fields": {
+    "invoice": 12,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T14:25:07Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 10,
+  "fields": {
+    "invoice": 13,
+    "method": "CASH",
+    "amount": "60000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T14:27:27Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 11,
+  "fields": {
+    "invoice": 14,
+    "method": "CASH",
+    "amount": "80000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T15:37:04Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 12,
+  "fields": {
+    "invoice": 15,
+    "method": "CASH",
+    "amount": "350000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T16:17:05Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 13,
+  "fields": {
+    "invoice": 17,
+    "method": "CASH",
+    "amount": "25000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-24T17:06:25Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 14,
+  "fields": {
+    "invoice": 9,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-25T04:38:40Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 15,
+  "fields": {
+    "invoice": 7,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-25T04:41:27Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 16,
+  "fields": {
+    "invoice": 18,
+    "method": "CASH",
+    "amount": "400000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2025-12-25T13:06:50Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 17,
+  "fields": {
+    "invoice": 24,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2026-01-06T10:56:53Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 18,
+  "fields": {
+    "invoice": 23,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2026-01-06T17:17:35Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 19,
+  "fields": {
+    "invoice": 22,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2026-01-06T17:17:53Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 20,
+  "fields": {
+    "invoice": 21,
+    "method": "CASH",
+    "amount": "30000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2026-01-06T17:18:05Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.billingpayment",
+  "pk": 21,
+  "fields": {
+    "invoice": 25,
+    "method": "CASH",
+    "amount": "80000.00",
+    "reference": "",
+    "notes": "",
+    "received_by": null,
+    "payment_date": "2026-01-06T17:20:52Z",
+    "is_void": false
+  }
+},
+{
+  "model": "web.surgeryprocedure",
+  "pk": 1,
+  "fields": {
+    "code": "LEGS",
+    "name": "LEG SURGERY",
+    "description": "WELCOME TO THE LEG SURGERY",
+    "default_price": "400000.00",
+    "is_active": true
+  }
+},
+{
+  "model": "web.surgeryprocedure",
+  "pk": 2,
+  "fields": {
+    "code": "GEN-OPD",
+    "name": "FREE GOSPEL TV",
+    "description": "www",
+    "default_price": "12000.00",
+    "is_active": true
+  }
+},
+{
+  "model": "web.surgeryorder",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "visit": 14,
+    "admission": null,
+    "status": "COMPLETED",
+    "priority": "ROUTINE",
+    "scheduled_date": "2025-12-25",
+    "scheduled_time": "21:09:00",
+    "theatre": "ROOM 1",
+    "indications": "MY INDICATION",
+    "notes": "WELCOME TO THE NOTES",
+    "created_at": "2025-12-25T13:05:52.760Z",
+    "updated_at": "2025-12-25T13:05:52.760Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.surgeryorder",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "visit": 14,
+    "admission": null,
+    "status": "REQUESTED",
+    "priority": "ROUTINE",
+    "scheduled_date": "2026-01-01",
+    "scheduled_time": null,
+    "theatre": "",
+    "indications": "",
+    "notes": "",
+    "created_at": "2026-01-01T06:57:30.187Z",
+    "updated_at": "2026-01-01T06:57:30.187Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.surgeryorderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "procedure": 1,
+    "quantity": "1.00",
+    "notes": "MY SURG NOTES"
+  }
+},
+{
+  "model": "web.insuranceprovider",
+  "pk": 1,
+  "fields": {
+    "name": "NHIF PROVIDER NAME",
+    "code": "NHIF",
+    "phone": "+255710891288",
+    "email": "pngiliule09@gmail.com",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "is_active": true,
+    "notes": "WELCOME CLAIM NOTE",
+    "created_at": "2025-12-25T16:28:43.061Z"
+  }
+},
+{
+  "model": "web.insuranceclaim",
+  "pk": 1,
+  "fields": {
+    "provider": 1,
+    "invoice": 18,
+    "claim_number": "CLM-000001",
+    "status": "PAID",
+    "amount_claimed": "400000.00",
+    "amount_approved": "400000.00",
+    "amount_paid": "400000.00",
+    "submitted_at": "2025-12-25T16:30:19.980Z",
+    "processed_at": "2025-12-25T16:37:17.428Z",
+    "notes": "welcome this is claim we worked out",
+    "created_by": 2,
+    "created_at": "2025-12-25T16:29:41.232Z",
+    "updated_at": "2025-12-25T16:37:44.590Z"
+  }
+},
+{
+  "model": "web.insuranceclaim",
+  "pk": 2,
+  "fields": {
+    "provider": 1,
+    "invoice": 20,
+    "claim_number": "CLM-000002",
+    "status": "DRAFT",
+    "amount_claimed": "0.00",
+    "amount_approved": "0.00",
+    "amount_paid": "0.00",
+    "submitted_at": null,
+    "processed_at": null,
+    "notes": "",
+    "created_by": 2,
+    "created_at": "2026-01-01T08:55:41.780Z",
+    "updated_at": "2026-01-01T08:55:41.794Z"
+  }
+},
+{
+  "model": "web.insuranceclaim",
+  "pk": 3,
+  "fields": {
+    "provider": 1,
+    "invoice": 24,
+    "claim_number": "CLM-000003",
+    "status": "DRAFT",
+    "amount_claimed": "30000.00",
+    "amount_approved": "30000.00",
+    "amount_paid": "0.00",
+    "submitted_at": null,
+    "processed_at": null,
+    "notes": "",
+    "created_by": null,
+    "created_at": "2026-01-06T10:57:42.231Z",
+    "updated_at": "2026-01-06T10:57:58.855Z"
+  }
+},
+{
+  "model": "web.hospitalprofile",
+  "pk": 1,
+  "fields": {
+    "name": "Worntech Hospital",
+    "short_name": "Worntech Hospital",
+    "address": "",
+    "phone": "",
+    "email": "",
+    "website": "",
+    "logo": "hospital/download.png",
+    "slogan": "Hospital management",
+    "created_at": "2025-12-26T13:11:26.905Z",
+    "updated_at": "2025-12-29T05:14:55.408Z"
+  }
+},
+{
+  "model": "web.systempreference",
+  "pk": 1,
+  "fields": {
+    "currency_code": "TZS",
+    "invoice_prefix": "INV",
+    "allow_partial_payments": true,
+    "low_stock_threshold": 10,
+    "require_payment_before_clinical": true,
+    "enable_nhif_claims": true,
+    "created_at": "2025-12-26T13:20:36.043Z",
+    "updated_at": "2025-12-26T13:20:36.043Z"
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Doctor",
+    "permissions": [
+      [
+        "add_logentry",
+        "admin",
+        "logentry"
+      ],
+      [
+        "change_logentry",
+        "admin",
+        "logentry"
+      ],
+      [
+        "delete_logentry",
+        "admin",
+        "logentry"
+      ],
+      [
+        "view_logentry",
+        "admin",
+        "logentry"
+      ],
+      [
+        "add_contenttype",
+        "contenttypes",
+        "contenttype"
+      ],
+      [
+        "change_contenttype",
+        "contenttypes",
+        "contenttype"
+      ],
+      [
+        "delete_contenttype",
+        "contenttypes",
+        "contenttype"
+      ],
+      [
+        "view_contenttype",
+        "contenttypes",
+        "contenttype"
+      ],
+      [
+        "add_session",
+        "sessions",
+        "session"
+      ],
+      [
+        "change_session",
+        "sessions",
+        "session"
+      ],
+      [
+        "delete_session",
+        "sessions",
+        "session"
+      ],
+      [
+        "view_session",
+        "sessions",
+        "session"
+      ],
+      [
+        "add_bed",
+        "web",
+        "bed"
+      ],
+      [
+        "change_bed",
+        "web",
+        "bed"
+      ],
+      [
+        "delete_bed",
+        "web",
+        "bed"
+      ],
+      [
+        "view_bed",
+        "web",
+        "bed"
+      ],
+      [
+        "add_billinginvoice",
+        "web",
+        "billinginvoice"
+      ],
+      [
+        "change_billinginvoice",
+        "web",
+        "billinginvoice"
+      ],
+      [
+        "delete_billinginvoice",
+        "web",
+        "billinginvoice"
+      ],
+      [
+        "view_billinginvoice",
+        "web",
+        "billinginvoice"
+      ],
+      [
+        "add_billinginvoiceitem",
+        "web",
+        "billinginvoiceitem"
+      ],
+      [
+        "change_billinginvoiceitem",
+        "web",
+        "billinginvoiceitem"
+      ],
+      [
+        "add_clinic",
+        "web",
+        "clinic"
+      ],
+      [
+        "change_clinic",
+        "web",
+        "clinic"
+      ],
+      [
+        "delete_clinic",
+        "web",
+        "clinic"
+      ],
+      [
+        "view_clinic",
+        "web",
+        "clinic"
+      ],
+      [
+        "add_clinicfield",
+        "web",
+        "clinicfield"
+      ],
+      [
+        "change_clinicfield",
+        "web",
+        "clinicfield"
+      ],
+      [
+        "delete_clinicfield",
+        "web",
+        "clinicfield"
+      ],
+      [
+        "view_clinicfield",
+        "web",
+        "clinicfield"
+      ],
+      [
+        "add_clinicfieldoption",
+        "web",
+        "clinicfieldoption"
+      ],
+      [
+        "change_clinicfieldoption",
+        "web",
+        "clinicfieldoption"
+      ],
+      [
+        "delete_clinicfieldoption",
+        "web",
+        "clinicfieldoption"
+      ],
+      [
+        "view_clinicfieldoption",
+        "web",
+        "clinicfieldoption"
+      ],
+      [
+        "delete_department",
+        "web",
+        "department"
+      ],
+      [
+        "view_department",
+        "web",
+        "department"
+      ],
+      [
+        "add_hospitalprofile",
+        "web",
+        "hospitalprofile"
+      ],
+      [
+        "view_hospitalprofile",
+        "web",
+        "hospitalprofile"
+      ],
+      [
+        "add_imagingorder",
+        "web",
+        "imagingorder"
+      ],
+      [
+        "change_insuranceclaim",
+        "web",
+        "insuranceclaim"
+      ],
+      [
+        "view_laborder",
+        "web",
+        "laborder"
+      ],
+      [
+        "delete_laborderitem",
+        "web",
+        "laborderitem"
+      ],
+      [
+        "change_labtest",
+        "web",
+        "labtest"
+      ],
+      [
+        "billing_today_invoices",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_deactivate",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_field_create",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_field_delete",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_field_update",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_list",
+        "web",
+        "systempermission"
+      ],
+      [
+        "clinic_update",
+        "web",
+        "systempermission"
+      ],
+      [
+        "prescription_queue",
+        "web",
+        "systempermission"
+      ],
+      [
+        "role_list",
+        "web",
+        "systempermission"
+      ],
+      [
+        "store_list",
+        "web",
+        "systempermission"
+      ],
+      [
+        "surgery_order_list",
+        "web",
+        "systempermission"
+      ],
+      [
+        "ward_list",
+        "web",
+        "systempermission"
+      ],
+      [
+        "add_visitdynamicvalue",
+        "web",
+        "visitdynamicvalue"
+      ],
+      [
+        "change_visitdynamicvalue",
+        "web",
+        "visitdynamicvalue"
+      ],
+      [
+        "delete_visitdynamicvalue",
+        "web",
+        "visitdynamicvalue"
+      ],
+      [
+        "view_visitdynamicvalue",
+        "web",
+        "visitdynamicvalue"
+      ],
+      [
+        "add_ward",
+        "web",
+        "ward"
+      ],
+      [
+        "change_ward",
+        "web",
+        "ward"
+      ],
+      [
+        "delete_ward",
+        "web",
+        "ward"
+      ],
+      [
+        "view_ward",
+        "web",
+        "ward"
+      ]
+    ]
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Receptionist",
+    "permissions": [
+      [
+        "add_outpatientvisit",
+        "web",
+        "outpatientvisit"
+      ],
+      [
+        "change_outpatientvisit",
+        "web",
+        "outpatientvisit"
+      ],
+      [
+        "view_outpatientvisit",
+        "web",
+        "outpatientvisit"
+      ],
+      [
+        "add_patient",
+        "web",
+        "patient"
+      ],
+      [
+        "change_patient",
+        "web",
+        "patient"
+      ]
+    ]
+  }
+},
+{
+  "model": "web.myuser",
+  "fields": {
+    "password": "pbkdf2_sha256$260000$ISZNwP1sQskKJ29JY42F2o$0ZzBcTW+eQE1f6cKfG9b5HvtHee1J8E3TmE85Briry8=",
+    "is_superuser": true,
+    "email": "pngiliule02@gmail.com",
+    "username": "pngiliule02@gmail.com",
+    "date_joined": "2025-12-02T15:15:24.339Z",
+    "last_login": "2025-12-31T05:38:34.050Z",
+    "is_active": true,
+    "is_staff": true,
+    "is_admin": true,
+    "hide_email": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "web.myuser",
+  "fields": {
+    "password": "pbkdf2_sha256$260000$sg30oegUa2NgxgEp9eJUWi$5j3ze/zz+dr7yQ6yi4M35HNjfWWsQyh+ngF1ykFMlT4=",
+    "is_superuser": true,
+    "email": "admin@gmail.com",
+    "username": "admin",
+    "date_joined": "2025-12-30T14:46:08.443Z",
+    "last_login": "2026-04-14T05:27:23.783Z",
+    "is_active": true,
+    "is_staff": true,
+    "is_admin": true,
+    "hide_email": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "web.myuser",
+  "fields": {
+    "password": "pbkdf2_sha256$260000$TixMRNA6aKOisq5yBO8Vbb$dgdNtTj9aoDEfxq6TKLEP58THLkGX36LlZzOKllU4l8=",
+    "is_superuser": false,
+    "email": "pngiliule40@gmail.com",
+    "username": "KAKA",
+    "date_joined": "2025-12-31T10:20:11.418Z",
+    "last_login": "2026-02-23T16:30:09.127Z",
+    "is_active": true,
+    "is_staff": true,
+    "is_admin": false,
+    "hide_email": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "web.myuser",
+  "fields": {
+    "password": "pbkdf2_sha256$260000$ljLbO6znUe9D4U3h6LfG9E$+vy9wMj1WwUYE2sVf/IdobqTtZqc3SM8SpvkuH7lFWQ=",
+    "is_superuser": false,
+    "email": "pngiliule10@gmail.com",
+    "username": "pngiliule10@gmail.com",
+    "date_joined": "2025-12-31T11:09:52.592Z",
+    "last_login": "2026-02-23T16:31:24.517Z",
+    "is_active": true,
+    "is_staff": true,
+    "is_admin": false,
+    "hide_email": true,
+    "groups": [
+      [
+        "Doctor"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "web.myuser",
+  "fields": {
+    "password": "pbkdf2_sha256$260000$C4P1uT4kyTOm1PN3HwNjSk$2nsoBQXy7lrg12RYFJxczODP85V1UyZqg8gg9FQY3U4=",
+    "is_superuser": false,
+    "email": "pngiliule11@gmail.com",
+    "username": "pngiliule11@gmail.com",
+    "date_joined": "2026-01-02T14:38:07.576Z",
+    "last_login": "2026-01-02T14:38:25.933Z",
+    "is_active": true,
+    "is_staff": true,
+    "is_admin": false,
+    "hide_email": true,
+    "groups": [
+      [
+        "Doctor"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "web.staff",
+  "pk": 1,
+  "fields": {
+    "user": null,
+    "employee_id": "1234",
+    "first_name": "PIASON",
+    "last_name": "NGILIULE",
+    "other_names": "VITUS",
+    "email": "pngiliule03@gmail.com",
+    "phone_number": "0769400959",
+    "gender": "M",
+    "date_of_birth": "1997-09-26",
+    "department": 1,
+    "role": [
+      "Doctor"
+    ],
+    "professional_reg_no": "T-2344-3456",
+    "employment_type": "LOCUM",
+    "status": "ACTIVE",
+    "date_joined": "2025-12-02",
+    "date_left": "2025-12-02",
+    "national_id": "19970926531190000222",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "emergency_contact_name": "PIASON NGILIULE",
+    "emergency_contact_phone": "12345678",
+    "created_at": "2025-12-02T07:16:35.351Z",
+    "updated_at": "2025-12-30T07:45:38.360Z"
+  }
+},
+{
+  "model": "web.staff",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "pngiliule02@gmail.com"
+    ],
+    "employee_id": "1",
+    "first_name": "MATHAYO",
+    "last_name": "NGILIULE",
+    "other_names": "VITUS",
+    "email": "pngiliule02@gmail.com",
+    "phone_number": "0769400959",
+    "gender": "M",
+    "date_of_birth": "2025-12-02",
+    "department": 1,
+    "role": [
+      "Doctor"
+    ],
+    "professional_reg_no": "",
+    "employment_type": "FULL_TIME",
+    "status": "ACTIVE",
+    "date_joined": "2025-12-02",
+    "date_left": "2026-06-03",
+    "national_id": "19970926531190000222",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "emergency_contact_name": "",
+    "emergency_contact_phone": "",
+    "created_at": "2025-12-02T15:15:24.380Z",
+    "updated_at": "2025-12-30T07:46:26.873Z"
+  }
+},
+{
+  "model": "web.staff",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "pngiliule40@gmail.com"
+    ],
+    "employee_id": "21",
+    "first_name": "KAKA",
+    "last_name": "JUMA",
+    "other_names": "KAKA",
+    "email": "pngiliule40@gmail.com",
+    "phone_number": "0769400959",
+    "gender": "M",
+    "date_of_birth": "2006-01-31",
+    "department": 1,
+    "role": [
+      "Doctor"
+    ],
+    "professional_reg_no": "T-2344-3456",
+    "employment_type": "FULL_TIME",
+    "status": "ACTIVE",
+    "date_joined": "2025-12-31",
+    "date_left": "2030-06-04",
+    "national_id": "19970926531190000222",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "emergency_contact_name": "FREE GOSPEL TV",
+    "emergency_contact_phone": "12345678",
+    "created_at": "2025-12-31T10:20:11.446Z",
+    "updated_at": "2025-12-31T10:20:11.446Z"
+  }
+},
+{
+  "model": "web.staff",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "pngiliule10@gmail.com"
+    ],
+    "employee_id": "1235",
+    "first_name": "EMANUELY",
+    "last_name": "MWANDU",
+    "other_names": "MOSHI",
+    "email": "pngiliule10@gmail.com",
+    "phone_number": "0769400959",
+    "gender": "M",
+    "date_of_birth": "2007-01-30",
+    "department": 1,
+    "role": [
+      "Doctor"
+    ],
+    "professional_reg_no": "T-2344-3456",
+    "employment_type": "FULL_TIME",
+    "status": "ACTIVE",
+    "date_joined": "2025-12-31",
+    "date_left": "2034-06-06",
+    "national_id": "19970926531190000222",
+    "address": "p.o.box 4114, mbuyuni, dodoma, Tanzania",
+    "city": "Dodoma",
+    "emergency_contact_name": "FREE GOSPEL TV",
+    "emergency_contact_phone": "12345678",
+    "created_at": "2025-12-31T11:09:52.617Z",
+    "updated_at": "2025-12-31T11:09:52.617Z"
+  }
+},
+{
+  "model": "web.staff",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "pngiliule11@gmail.com"
+    ],
+    "employee_id": "132",
+    "first_name": "PIASON",
+    "last_name": "NGILIULE",
+    "other_names": "VITUS",
+    "email": "pngiliule11@gmail.com",
+    "phone_number": "23456",
+    "gender": "M",
+    "date_of_birth": "2021-02-02",
+    "department": 1,
+    "role": [
+      "Doctor"
+    ],
+    "professional_reg_no": "12345",
+    "employment_type": "FULL_TIME",
+    "status": "ACTIVE",
+    "date_joined": "2026-01-02",
+    "date_left": "2026-01-28",
+    "national_id": "2345667",
+    "address": "p.o.box 59101",
+    "city": "MBEYA",
+    "emergency_contact_name": "ASDFGHJKJ",
+    "emergency_contact_phone": "2345678",
+    "created_at": "2026-01-02T14:38:07.620Z",
+    "updated_at": "2026-01-02T14:38:07.620Z"
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "clinic": 1,
+    "queue_number": "",
+    "visit_date": "2025-12-03",
+    "arrival_time": "06:29:41",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "COMPLETED",
+    "is_emergency": false,
+    "triage_nurse": 2,
+    "doctor": 2,
+    "can_see_doctor": false,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-03T06:32:41.139Z",
+    "updated_at": "2025-12-11T07:45:42.206Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "clinic": 4,
+    "queue_number": "",
+    "visit_date": "2025-12-03",
+    "arrival_time": "17:38:00",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": false,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-03T14:38:53.081Z",
+    "updated_at": "2025-12-11T07:45:42.206Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "clinic": 5,
+    "queue_number": "",
+    "visit_date": "2025-12-03",
+    "arrival_time": "17:55:00",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "COMPLETED",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": false,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-03T14:55:49.778Z",
+    "updated_at": "2025-12-11T07:45:42.206Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "clinic": 5,
+    "queue_number": "",
+    "visit_date": "2025-12-03",
+    "arrival_time": "18:00:00",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "COMPLETED",
+    "is_emergency": true,
+    "triage_nurse": 2,
+    "doctor": 2,
+    "can_see_doctor": false,
+    "height_cm": 12.0,
+    "weight_kg": 34.0,
+    "temperature_c": 31.0,
+    "pulse_rate": 23.0,
+    "respiratory_rate": 56.0,
+    "bp_systolic": 32,
+    "bp_diastolic": 23,
+    "spo2": 45.0,
+    "rbs_mmol_l": 21.0,
+    "created_at": "2025-12-03T15:00:25.430Z",
+    "updated_at": "2025-12-11T09:56:51.016Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 5,
+  "fields": {
+    "patient": 1,
+    "clinic": 6,
+    "queue_number": "",
+    "visit_date": "2025-12-10",
+    "arrival_time": "10:00:00",
+    "chief_complaint": "majaribio ya malipo kaka",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": false,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-10T07:00:55.088Z",
+    "updated_at": "2025-12-11T07:45:42.206Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 6,
+  "fields": {
+    "patient": 1,
+    "clinic": 6,
+    "queue_number": "",
+    "visit_date": "2025-12-10",
+    "arrival_time": "11:09:00",
+    "chief_complaint": "majaribio ya malipo kaka",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": true,
+    "triage_nurse": 2,
+    "doctor": 1,
+    "can_see_doctor": false,
+    "height_cm": 12.0,
+    "weight_kg": 54.0,
+    "temperature_c": 78.0,
+    "pulse_rate": 41.0,
+    "respiratory_rate": 23.0,
+    "bp_systolic": 54,
+    "bp_diastolic": 33,
+    "spo2": 57.0,
+    "rbs_mmol_l": 12.0,
+    "created_at": "2025-12-10T08:09:24.728Z",
+    "updated_at": "2025-12-11T13:44:55.356Z",
+    "created_by": null
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 7,
+  "fields": {
+    "patient": 1,
+    "clinic": 6,
+    "queue_number": "",
+    "visit_date": "2025-12-11",
+    "arrival_time": "18:20:00",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-11T15:20:30.321Z",
+    "updated_at": "2025-12-11T15:20:30.321Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 8,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-22",
+    "arrival_time": "13:30:00",
+    "chief_complaint": "kaka hapa je",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-22T10:30:18.363Z",
+    "updated_at": "2025-12-22T10:30:18.363Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 9,
+  "fields": {
+    "patient": 2,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-22",
+    "arrival_time": "20:35:00",
+    "chief_complaint": "this is first chief comlaint",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-22T17:35:54.357Z",
+    "updated_at": "2025-12-22T17:35:54.422Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 10,
+  "fields": {
+    "patient": 2,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-24",
+    "arrival_time": "13:47:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": true,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-24T10:47:18.318Z",
+    "updated_at": "2025-12-24T11:22:55.204Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 11,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-24",
+    "arrival_time": "14:38:00",
+    "chief_complaint": "mambo kaka",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": true,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-24T11:38:29.539Z",
+    "updated_at": "2025-12-25T04:41:34.783Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 12,
+  "fields": {
+    "patient": 2,
+    "clinic": 4,
+    "queue_number": "",
+    "visit_date": "2025-12-24",
+    "arrival_time": "14:40:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": true,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-24T11:40:46.793Z",
+    "updated_at": "2025-12-24T14:06:30.419Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 13,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-24",
+    "arrival_time": "14:41:00",
+    "chief_complaint": "wewe",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-24T11:41:32.398Z",
+    "updated_at": "2025-12-25T04:38:49.769Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 14,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2025-12-24",
+    "arrival_time": "14:42:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": null,
+    "doctor": null,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2025-12-24T11:42:25.509Z",
+    "updated_at": "2026-01-02T13:14:51.107Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 15,
+  "fields": {
+    "patient": 2,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2026-01-06",
+    "arrival_time": "13:54:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": 2,
+    "doctor": 4,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2026-01-06T10:55:10.949Z",
+    "updated_at": "2026-01-06T17:18:08.691Z",
+    "created_by": [
+      "admin@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 16,
+  "fields": {
+    "patient": 2,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2026-01-06",
+    "arrival_time": "13:54:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": 2,
+    "doctor": 4,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2026-01-06T10:55:21.736Z",
+    "updated_at": "2026-01-06T17:17:56.741Z",
+    "created_by": [
+      "admin@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 17,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2026-01-06",
+    "arrival_time": "13:54:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": false,
+    "triage_nurse": 2,
+    "doctor": 4,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2026-01-06T10:55:37.552Z",
+    "updated_at": "2026-01-06T17:17:39.547Z",
+    "created_by": [
+      "admin@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.outpatientvisit",
+  "pk": 18,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "queue_number": "",
+    "visit_date": "2026-01-06",
+    "arrival_time": "13:54:00",
+    "chief_complaint": "",
+    "diagnosis_summary": "",
+    "clinical_notes": "",
+    "status": "WAITING_TRIAGE",
+    "is_emergency": true,
+    "triage_nurse": 2,
+    "doctor": 3,
+    "can_see_doctor": true,
+    "height_cm": null,
+    "weight_kg": null,
+    "temperature_c": null,
+    "pulse_rate": null,
+    "respiratory_rate": null,
+    "bp_systolic": null,
+    "bp_diastolic": null,
+    "spo2": null,
+    "rbs_mmol_l": null,
+    "created_at": "2026-01-06T10:56:24.732Z",
+    "updated_at": "2026-01-06T10:57:24.594Z",
+    "created_by": [
+      "admin@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 1,
+  "fields": {
+    "opd_visit": null,
+    "patient": 1,
+    "ward": 1,
+    "bed": 1,
+    "admission_date": "2025-12-04",
+    "admission_time": "09:12:58",
+    "admission_type": "OPD",
+    "is_emergency": true,
+    "admission_reason": "anashindwa kulala peke yake",
+    "diagnosis_on_admission": "karibuni sana jamani",
+    "status": "DISCHARGED",
+    "discharge_date": "2025-12-04",
+    "discharge_time": "09:18:35",
+    "discharge_notes": "",
+    "attending_doctor": 2,
+    "primary_nurse": 2,
+    "created_at": "2025-12-04T09:14:16.542Z",
+    "updated_at": "2025-12-04T09:18:35.515Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 2,
+  "fields": {
+    "opd_visit": null,
+    "patient": 2,
+    "ward": 1,
+    "bed": 1,
+    "admission_date": "2025-12-24",
+    "admission_time": "12:48:49",
+    "admission_type": "OPD",
+    "is_emergency": true,
+    "admission_reason": "anashindwa kulala peke yake",
+    "diagnosis_on_admission": "welcome now",
+    "status": "DISCHARGED",
+    "discharge_date": "2025-12-24",
+    "discharge_time": "14:22:17",
+    "discharge_notes": "",
+    "attending_doctor": 2,
+    "primary_nurse": 2,
+    "created_at": "2025-12-24T12:49:54.306Z",
+    "updated_at": "2025-12-24T14:22:17.097Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 3,
+  "fields": {
+    "opd_visit": 12,
+    "patient": 2,
+    "ward": 1,
+    "bed": 3,
+    "admission_date": "2025-12-24",
+    "admission_time": "14:06:54",
+    "admission_type": "OPD",
+    "is_emergency": true,
+    "admission_reason": "haya maboresho kaka",
+    "diagnosis_on_admission": "welcome to the maboresho",
+    "status": "DISCHARGED",
+    "discharge_date": "2025-12-24",
+    "discharge_time": "14:22:01",
+    "discharge_notes": "",
+    "attending_doctor": 2,
+    "primary_nurse": 2,
+    "created_at": "2025-12-24T14:06:54.802Z",
+    "updated_at": "2025-12-24T14:22:01.966Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 4,
+  "fields": {
+    "opd_visit": 14,
+    "patient": 1,
+    "ward": 1,
+    "bed": 1,
+    "admission_date": "2025-12-24",
+    "admission_time": "14:23:19",
+    "admission_type": "OPD",
+    "is_emergency": true,
+    "admission_reason": "haya maboresho kaka",
+    "diagnosis_on_admission": "welcome",
+    "status": "ADMITTED",
+    "discharge_date": null,
+    "discharge_time": null,
+    "discharge_notes": "",
+    "attending_doctor": 2,
+    "primary_nurse": 2,
+    "created_at": "2025-12-24T14:23:19.589Z",
+    "updated_at": "2025-12-24T14:24:15.615Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 5,
+  "fields": {
+    "opd_visit": null,
+    "patient": 1,
+    "ward": 1,
+    "bed": 3,
+    "admission_date": "2025-12-24",
+    "admission_time": "14:25:52",
+    "admission_type": "OPD",
+    "is_emergency": false,
+    "admission_reason": "",
+    "diagnosis_on_admission": "",
+    "status": "DISCHARGED",
+    "discharge_date": "2026-01-01",
+    "discharge_time": "07:27:03",
+    "discharge_notes": "",
+    "attending_doctor": 2,
+    "primary_nurse": 2,
+    "created_at": "2025-12-24T14:26:06.149Z",
+    "updated_at": "2026-01-01T07:27:03.542Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.inpatientadmission",
+  "pk": 6,
+  "fields": {
+    "opd_visit": null,
+    "patient": 1,
+    "ward": null,
+    "bed": null,
+    "admission_date": "2026-01-01",
+    "admission_time": "07:27:45",
+    "admission_type": "OPD",
+    "is_emergency": false,
+    "admission_reason": "",
+    "diagnosis_on_admission": "",
+    "status": "REQUESTED",
+    "discharge_date": null,
+    "discharge_time": null,
+    "discharge_notes": "",
+    "attending_doctor": null,
+    "primary_nurse": null,
+    "created_at": "2026-01-01T07:28:00.474Z",
+    "updated_at": "2026-01-01T07:28:00.474Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.laborder",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "clinic": 5,
+    "visit": 3,
+    "status": "COMPLETED",
+    "priority": "ROUTINE",
+    "provisional_diagnosis": "welcome for testing this isues",
+    "clinical_notes": "TEST THIS ONE IN ORDER US TO KNOW THE RESULT",
+    "ordering_clinician": 2,
+    "created_at": "2025-12-04T14:43:50.231Z",
+    "updated_at": "2025-12-05T05:42:46.471Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.laborder",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "clinic": 5,
+    "visit": 3,
+    "status": "COMPLETED",
+    "priority": "ROUTINE",
+    "provisional_diagnosis": "welcome for testing this isues",
+    "clinical_notes": "welcoming this is good for every things",
+    "ordering_clinician": 2,
+    "created_at": "2025-12-05T05:24:42.738Z",
+    "updated_at": "2025-12-05T05:45:16.184Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.laborder",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 14,
+    "status": "COMPLETED",
+    "priority": "ROUTINE",
+    "provisional_diagnosis": "welcome for testing this isues",
+    "clinical_notes": "welcoming the boss him self",
+    "ordering_clinician": 2,
+    "created_at": "2025-12-24T15:21:09.749Z",
+    "updated_at": "2025-12-24T15:38:55.067Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.laborder",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "clinic": 3,
+    "visit": 18,
+    "status": "IN_PROGRESS",
+    "priority": "ROUTINE",
+    "provisional_diagnosis": "",
+    "clinical_notes": "",
+    "ordering_clinician": null,
+    "created_at": "2026-01-06T17:20:51.922Z",
+    "updated_at": "2026-01-06T17:22:18.042Z",
+    "created_by": [
+      "admin@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.stockmovement",
+  "pk": 1,
+  "fields": {
+    "drug": 1,
+    "store": 1,
+    "batch": 1,
+    "movement_type": "RECEIPT",
+    "quantity": 400,
+    "reference": "Opening / receipt",
+    "created_at": "2025-12-05T07:01:09.282Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+},
+{
+  "model": "web.stockmovement",
+  "pk": 2,
+  "fields": {
+    "drug": 1,
+    "store": 1,
+    "batch": 2,
+    "movement_type": "RECEIPT",
+    "quantity": 1000,
+    "reference": "Opening / receipt",
+    "created_at": "2025-12-05T07:11:15.745Z",
+    "created_by": [
+      "pngiliule02@gmail.com"
+    ]
+  }
+}
+]

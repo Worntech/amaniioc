@@ -1,0 +1,229 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}New Prescription | AMANI IOC HMS{% else %}Edit Prescription | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD: pharmacy access (view/create prescriptions) #}
+    {% if not perms.web.pharmacy_dashboard and not perms.web.prescription_queue %}
+        <div class="alert alert-danger small">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to access prescriptions / pharmacy.
+        </div>
+    {% else %}
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11 col-xxl-10">
+
+                <!-- PAGE HEADER -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <h1 class="page-title mb-1">
+                            {% if mode == "create" %}
+                                New Prescription – {{ clinic.name }}
+                            {% else %}
+                                Edit Prescription – {{ clinic.name }}
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                            Prescribe medications for this outpatient visit. Items will appear in the pharmacy dispensing queue.
+                        </p>
+                    </div>
+
+                    <div class="mt-2 mt-md-0 d-flex gap-2">
+                        {% if perms.web.opd_visit_list %}
+                            <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                            </a>
+                        {% else %}
+                            <a href="#" class="btn btn-sm btn-outline-secondary disabled"
+                               tabindex="-1" aria-disabled="true"
+                               title="No permission to open OPD visit details">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Back to visit
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- PATIENT SUMMARY -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body small">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <strong>Patient:</strong> {{ patient }}<br>
+                                <span class="text-muted">Visit ID: {{ visit.pk }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Clinic:</strong> {{ clinic.name }}<br>
+                                <span class="text-muted">Visit date: {{ visit.visit_date|date:"d M Y" }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Chief complaint:</strong><br>
+                                <span class="text-muted">{{ visit.chief_complaint|default:"—" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# ⚠️ If no drug catalogue permission, warn + disable items #}
+                {% if not perms.web.drug_list %}
+                    <div class="alert alert-warning small">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        You don’t have permission to access the drug catalogue (<code>drug_list</code>).
+                        Medication item selection is disabled.
+                    </div>
+                {% endif %}
+
+                <!-- PRESCRIPTION FORM -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+                            {% if formset.non_form_errors %}
+                                <div class="alert alert-danger">
+                                    {{ formset.non_form_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small">Priority</label>
+                                    {{ form.priority }}
+                                    <div class="text-danger small">{{ form.priority.errors }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Indication / diagnosis</label>
+                                    {{ form.indication }}
+                                    <div class="text-danger small">{{ form.indication.errors }}</div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Prescription notes to pharmacy</label>
+                                    {{ form.notes }}
+                                    <div class="text-danger small">{{ form.notes.errors }}</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <h6 class="text-uppercase text-muted small mb-2">Medication items</h6>
+                            <p class="small text-muted mb-2">
+                                Define dose, frequency, route, duration and total quantity. Leave unused rows empty.
+                            </p>
+
+                            {{ formset.management_form }}
+
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle mb-0">
+                                    <thead class="table-light small">
+                                        <tr>
+                                            <th style="width: 22%;">Drug</th>
+                                            <th style="width: 15%;">Dose</th>
+                                            <th style="width: 12%;">Frequency</th>
+                                            <th style="width: 12%;">Route</th>
+                                            <th style="width: 8%;">Days</th>
+                                            <th style="width: 10%;">Qty</th>
+                                            <th>Instructions</th>
+                                            <th style="width: 6%;">Delete</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+
+                                        {% if perms.web.drug_list %}
+                                            {% for f in formset.forms %}
+                                                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                                                <tr>
+                                                    <td>
+                                                        {{ f.drug }}
+                                                        <div class="text-danger small">{{ f.drug.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.dose }}
+                                                        <div class="text-danger small">{{ f.dose.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.frequency }}
+                                                        <div class="text-danger small">{{ f.frequency.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.route }}
+                                                        <div class="text-danger small">{{ f.route.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.duration_days }}
+                                                        <div class="text-danger small">{{ f.duration_days.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.quantity_prescribed }}
+                                                        <div class="text-danger small">{{ f.quantity_prescribed.errors }}</div>
+                                                    </td>
+                                                    <td>
+                                                        {{ f.instructions }}
+                                                        <div class="text-danger small">{{ f.instructions.errors }}</div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% if f.can_delete %}
+                                                            <div class="form-check">
+                                                                {{ f.DELETE }}
+                                                            </div>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="8" class="text-muted small">
+                                                    Permission required: <code>drug_list</code>. Items cannot be edited.
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                {% if perms.web.opd_visit_list %}
+                                    <a href="{% url 'web:opd_visit_detail' visit.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Cancel
+                                    </a>
+                                {% else %}
+                                    <a href="#" class="btn btn-outline-secondary btn-sm disabled"
+                                       tabindex="-1" aria-disabled="true">
+                                        Cancel
+                                    </a>
+                                {% endif %}
+
+                                {% if perms.web.drug_list %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        {% if mode == "create" %}Save Prescription{% else %}Update Prescription{% endif %}
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary btn-sm disabled"
+                                            tabindex="-1" aria-disabled="true"
+                                            title="You need drug_list permission to prescribe medications">
+                                        {% if mode == "create" %}Save Prescription{% else %}Update Prescription{% endif %}
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+

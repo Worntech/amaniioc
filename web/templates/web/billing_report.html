@@ -1,0 +1,321 @@
+{% extends "web/base.html" %}
+
+{% block title %}Billing Reports | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# ✅ MAIN GUARD: lazima awe na permission ya kuona billing reports #}
+    {% if not perms.web.billing_report %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to view billing reports.
+        </div>
+
+        <div class="d-flex gap-2">
+            {% if perms.web.billing_dashboard %}
+                <a href="{% url 'web:billing_dashboard' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to billing dashboard
+                </a>
+            {% endif %}
+            <a href="{% url 'web:home' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back home
+            </a>
+        </div>
+
+    {% else %}
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h1 class="page-title mb-1">Billing & Payment Reports</h1>
+                <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                    View summarized revenue by day, week, month, quarter, half-year and year.
+                </p>
+            </div>
+
+            <div class="mt-2 mt-md-0 d-flex gap-2">
+                {% if perms.web.billing_dashboard %}
+                    <a href="{% url 'web:billing_dashboard' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to billing dashboard
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body small">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-sm-4 col-md-3">
+                        <label class="form-label small">Range</label>
+                        <select name="range" class="form-select form-select-sm">
+                            <option value="today" {% if range_type == "today" %}selected{% endif %}>Today</option>
+                            <option value="this_week" {% if range_type == "this_week" %}selected{% endif %}>This week</option>
+                            <option value="this_month" {% if range_type == "this_month" %}selected{% endif %}>This month</option>
+                            <option value="last_3_months" {% if range_type == "last_3_months" %}selected{% endif %}>Last 3 months</option>
+                            <option value="last_6_months" {% if range_type == "last_6_months" %}selected{% endif %}>Last 6 months</option>
+                            <option value="this_year" {% if range_type == "this_year" %}selected{% endif %}>This year</option>
+                            <option value="custom" {% if range_type == "custom" %}selected{% endif %}>Custom range</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-4 col-md-3">
+                        <label class="form-label small">From</label>
+                        <input type="date"
+                               name="start"
+                               class="form-control form-control-sm"
+                               value="{{ start_date|date:'Y-m-d' }}">
+                    </div>
+                    <div class="col-sm-4 col-md-3">
+                        <label class="form-label small">To</label>
+                        <input type="date"
+                               name="end"
+                               class="form-control form-control-sm"
+                               value="{{ end_date|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="col-sm-12 col-md-3 d-flex gap-2 justify-content-sm-start justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-sm mt-3 mt-md-0">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> Apply
+                        </button>
+                        <a href="{% url 'web:billing_report' %}" class="btn btn-outline-secondary btn-sm mt-3 mt-md-0">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body py-3">
+                        <p class="text-muted text-uppercase small mb-1">Total invoiced</p>
+                        <h4 class="mb-0">
+                            {{ summary.total_invoiced|default:0|floatformat:0 }}
+                        </h4>
+                        <p class="text-muted small mb-0">
+                            Number of invoices: {{ summary.count|default:0 }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body py-3">
+                        <p class="text-muted text-uppercase small mb-1">Total paid</p>
+                        <h4 class="mb-0">
+                            {{ summary.total_paid|default:0|floatformat:0 }}
+                        </h4>
+                        <p class="text-muted small mb-0">
+                            Includes cash & insurance payments
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body py-3">
+                        <p class="text-muted text-uppercase small mb-1">Outstanding balance</p>
+                        <h4 class="mb-0">
+                            {{ summary.balance|default:0|floatformat:0 }}
+                        </h4>
+                        <p class="text-muted small mb-0">
+                            Unpaid amount for this period
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body py-3">
+                        <p class="text-muted text-uppercase small mb-1">Period</p>
+                        <h6 class="mb-0">
+                            {{ start_date|date:"d M Y" }} – {{ end_date|date:"d M Y" }}
+                        </h6>
+                        <p class="text-muted small mb-0">
+                            Mode: {{ range_type|default:"custom" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- BREAKDOWN BY SOURCE & PAYER -->
+            <div class="col-12 col-xl-5">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-2">By billing source</h6>
+                        <p class="small text-muted mb-2">
+                            OPD visits, IPD admissions, lab, imaging, pharmacy.
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Source</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Paid</th>
+                                        <th class="text-end">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    {% for row in source_breakdown %}
+                                        <tr>
+                                            <td>{{ row.source_display|default:row.source }}</td>
+                                            <td class="text-end">{{ row.total|default:0|floatformat:0 }}</td>
+                                            <td class="text-end">{{ row.paid|default:0|floatformat:0 }}</td>
+                                            <td class="text-end">{{ row.balance|default:0|floatformat:0 }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">
+                                                No invoices found for this period.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-2">By payer type</h6>
+                        <p class="small text-muted mb-2">
+                            Split by cash and insurance (e.g. NHIF).
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Payer type</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Paid</th>
+                                        <th class="text-end">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    {% for row in payer_breakdown %}
+                                        <tr>
+                                            <td>{{ row.payer_type_display|default:row.payer_type }}</td>
+                                            <td class="text-end">{{ row.total|default:0|floatformat:0 }}</td>
+                                            <td class="text-end">{{ row.paid|default:0|floatformat:0 }}</td>
+                                            <td class="text-end">{{ row.balance|default:0|floatformat:0 }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">
+                                                No payer data for this period.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVOICE LIST -->
+            <div class="col-12 col-xl-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small mb-2">Invoices in this period</h6>
+                        <p class="small text-muted mb-2">
+                            Detailed list of all invoices generated between the selected dates.
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Invoice</th>
+                                        <th>Patient</th>
+                                        <th>Source</th>
+                                        <th>Payer</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Paid</th>
+                                        <th class="text-end">Balance</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    {% for inv in invoices %}
+                                        <tr>
+                                            <td>
+                                                <strong>
+                                                    {% if inv.invoice_number %}
+                                                        {{ inv.invoice_number }}
+                                                    {% else %}
+                                                        #{{ inv.id }}
+                                                    {% endif %}
+                                                </strong><br>
+                                                <span class="text-muted">{{ inv.created_at|date:"d M Y H:i" }}</span>
+                                            </td>
+                                            <td>{{ inv.patient }}</td>
+                                            <td>{{ inv.get_source_display }}</td>
+                                            <td>{{ inv.get_payer_type_display }}</td>
+                                            <td class="text-end">{{ inv.total_amount|floatformat:0 }}</td>
+                                            <td class="text-end">{{ inv.amount_paid|floatformat:0 }}</td>
+                                            <td class="text-end">
+                                                {% if inv.balance <= 0 %}
+                                                    <span class="text-success">{{ inv.balance|floatformat:0 }}</span>
+                                                {% else %}
+                                                    <span class="text-danger">{{ inv.balance|floatformat:0 }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">
+
+                                                {# ✅ Guard invoice open button #}
+                                                {% if perms.web.invoice_detail %}
+                                                    <a href="{% url 'web:invoice_detail' inv.pk %}"
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa-regular fa-eye"></i>
+                                                    </a>
+                                                {% elif perms.web.invoice_list %}
+                                                    <a href="{% url 'web:invoice_detail' inv.pk %}"
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa-regular fa-eye"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-primary disabled"
+                                                            tabindex="-1" aria-disabled="true"
+                                                            title="No permission to view invoice">
+                                                        <i class="fa-regular fa-eye"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted py-4">
+                                                No invoices found in this date range.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+

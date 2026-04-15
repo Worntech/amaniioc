@@ -1,0 +1,1411 @@
+{% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Register OPD Visit | AMANI IOC HMS{% else %}Edit OPD Visit | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <style>
+        .eye-nav-wrap {
+            background: linear-gradient(135deg, #f8fbff 0%, #eef7ff 100%);
+            border: 1px solid #d9e9ff;
+            border-radius: 1.1rem;
+            padding: 1rem;
+        }
+
+        .eye-nav-scroll {
+            overflow-x: auto;
+            padding-bottom: .2rem;
+        }
+
+        .eye-nav {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: nowrap;
+            min-width: max-content;
+        }
+
+        .eye-tab-btn {
+            border: 1px solid #cfe2ff;
+            background: #ffffff;
+            color: #184a8b;
+            border-radius: 999px;
+            padding: .8rem 1rem;
+            font-size: .88rem;
+            font-weight: 600;
+            line-height: 1.15;
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            transition: all .2s ease;
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.05);
+            white-space: nowrap;
+        }
+
+        .eye-tab-btn:hover {
+            background: #f3f8ff;
+            border-color: #9fc5fe;
+            color: #0f3c79;
+            transform: translateY(-1px);
+        }
+
+        .eye-tab-btn.active {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+            color: #fff;
+            border-color: #0d6efd;
+            box-shadow: 0 10px 24px rgba(13, 110, 253, 0.22);
+        }
+
+        .eye-tab-btn .tab-index {
+            width: 1.55rem;
+            height: 1.55rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem;
+            font-weight: 700;
+            background: rgba(13, 110, 253, 0.10);
+            color: inherit;
+            flex-shrink: 0;
+        }
+
+        .eye-tab-btn.active .tab-index {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .eye-guide {
+            border: 1px dashed #b6d4fe;
+            background: #f8fbff;
+            border-radius: .95rem;
+            padding: .9rem 1rem;
+        }
+
+        .eye-pane {
+            display: none;
+            animation: fadeTab .18s ease-in-out;
+        }
+
+        .eye-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeTab {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .eye-section-card {
+            border: 1px solid #e9eef5;
+            border-radius: 1rem;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .eye-section-title {
+            font-size: .78rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6c757d;
+            margin-bottom: .9rem;
+            font-weight: 700;
+        }
+
+        .eye-mini-note {
+            font-size: .8rem;
+            color: #6c757d;
+        }
+
+        .eye-sticky-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid #e9ecef;
+            padding-top: .9rem;
+            margin-top: 1.25rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .eye-tab-btn {
+                padding: .72rem .9rem;
+                font-size: .83rem;
+            }
+        }
+    </style>
+
+    {% if not perms.web.visit_register %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to register or edit OPD visits.
+        </div>
+    {% else %}
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11 col-xxl-10">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        {% if mode == "create" %}
+                            New OPD Visit – {{ clinic.name }}
+                        {% else %}
+                            Edit OPD Visit – {{ clinic.name }}
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Record outpatient visit details and eye-clinic findings in guided sections.
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0">
+                    {% if perms.web.opd_visit_list %}
+                        <a href="{% url 'web:opd_visit_list' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to visits
+                        </a>
+                    {% else %}
+                        <a href="#" class="btn btn-sm btn-outline-secondary disabled"
+                           tabindex="-1" aria-disabled="true"
+                           title="No permission to view OPD visit list">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to visits
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% if eye_form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ eye_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.patient.id_for_label }}">Patient</label>
+                                {{ form.patient }}
+                                <div class="text-danger small">{{ form.patient.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.visit_date.id_for_label }}">Visit date</label>
+                                {{ form.visit_date }}
+                                <div class="text-danger small">{{ form.visit_date.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.arrival_time.id_for_label }}">Arrival time</label>
+                                {{ form.arrival_time }}
+                                <div class="text-danger small">{{ form.arrival_time.errors }}</div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label small" for="{{ form.status.id_for_label }}">Status</label>
+                                {{ form.status }}
+                                <div class="text-danger small">{{ form.status.errors }}</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small" for="{{ form.chief_complaint.id_for_label }}">Chief complaint</label>
+                                {{ form.chief_complaint }}
+                                <div class="text-danger small">{{ form.chief_complaint.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check mt-4">
+                                    {{ form.is_emergency }}
+                                    <label class="form-check-label small" for="{{ form.is_emergency.id_for_label }}">
+                                        Emergency case
+                                    </label>
+                                    <div class="text-danger small">{{ form.is_emergency.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.triage_nurse.id_for_label }}">Triage nurse</label>
+                                {{ form.triage_nurse }}
+                                <div class="text-danger small">{{ form.triage_nurse.errors }}</div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label small" for="{{ form.doctor.id_for_label }}">Doctor</label>
+                                {{ form.doctor }}
+                                <div class="text-danger small">{{ form.doctor.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.consultation_amount.id_for_label }}">
+                                    Consultation amount
+                                    {% if consultation_locked %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">
+                                            Locked after payment
+                                        </span>
+                                    {% endif %}
+                                </label>
+                                {{ form.consultation_amount }}
+                                <div class="form-text small text-muted">
+                                    {% if consultation_locked %}
+                                        This field is locked because the consultation invoice is already paid.
+                                    {% else %}
+                                        Default comes from clinic, you can adjust per visit.
+                                    {% endif %}
+                                </div>
+                                <div class="text-danger small">{{ form.consultation_amount.errors }}</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.diagnosis_summary.id_for_label }}">Diagnosis summary</label>
+                                {{ form.diagnosis_summary }}
+                                <div class="text-danger small">{{ form.diagnosis_summary.errors }}</div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label small" for="{{ form.clinical_notes.id_for_label }}">Clinical notes</label>
+                                {{ form.clinical_notes }}
+                                <div class="text-danger small">{{ form.clinical_notes.errors }}</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {% if perms.web.clinic_examination %}
+                            <div class="eye-nav-wrap mb-3">
+                                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-3">
+                                    <div>
+                                        <h6 class="text-uppercase text-muted small mb-1">
+                                            <i class="fa-solid fa-eye me-1"></i> Eye Clinic Examination
+                                        </h6>
+                                        <div class="text-muted small">
+                                            Use the section buttons below to open one clinical group at a time.
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-white text-muted border px-3 py-2">Clinic Examination</span>
+                                </div>
+
+                                <div class="eye-guide mb-3">
+                                    <div class="small">
+                                        <strong>Guide:</strong> Start with History, then move to Visual Acuity,
+                                        Refraction, IOP, Ocular Exam, Investigations, and finish with Diagnosis & Plan.
+                                        Only one section is visible at a time to reduce clutter and make entry easier.
+                                    </div>
+                                </div>
+
+                                <div class="eye-nav-scroll">
+                                    <div class="eye-nav" id="eyeSectionTabs">
+                                        <button type="button" class="eye-tab-btn active" data-target="eye-history">
+                                            <span class="tab-index">1</span>
+                                            <span><i class="fa-solid fa-notes-medical me-1"></i> History</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-va">
+                                            <span class="tab-index">2</span>
+                                            <span><i class="fa-solid fa-eye me-1"></i> Visual Acuity</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-refraction">
+                                            <span class="tab-index">3</span>
+                                            <span><i class="fa-solid fa-glasses me-1"></i> Refraction</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-iop">
+                                            <span class="tab-index">4</span>
+                                            <span><i class="fa-solid fa-gauge-high me-1"></i> IOP</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-ocular">
+                                            <span class="tab-index">5</span>
+                                            <span><i class="fa-solid fa-magnifying-glass me-1"></i> Ocular Exam</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-investigations">
+                                            <span class="tab-index">6</span>
+                                            <span><i class="fa-solid fa-microscope me-1"></i> Investigations</span>
+                                        </button>
+
+                                        <button type="button" class="eye-tab-btn" data-target="eye-diagnosis">
+                                            <span class="tab-index">7</span>
+                                            <span><i class="fa-solid fa-stethoscope me-1"></i> Diagnosis & Plan</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane active" id="eye-history">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">History</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Capture the patient story clearly: symptoms, duration, previous eye issues,
+                                                systemic disease, drug use, allergies, and relevant family/social history.
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label small">History of present illness</label>
+                                                {{ eye_form.history_present_illness }}
+                                                <div class="text-danger small">{{ eye_form.history_present_illness.errors }}</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Ocular history</label>
+                                                {{ eye_form.ocular_history }}
+                                                <div class="text-danger small">{{ eye_form.ocular_history.errors }}</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Medical history</label>
+                                                {{ eye_form.medical_history }}
+                                                <div class="text-danger small">{{ eye_form.medical_history.errors }}</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Medication history</label>
+                                                {{ eye_form.medication_history }}
+                                                <div class="text-danger small">{{ eye_form.medication_history.errors }}</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Allergy history</label>
+                                                {{ eye_form.allergy_history }}
+                                                <div class="text-danger small">{{ eye_form.allergy_history.errors }}</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Family history</label>
+                                                {{ eye_form.family_history }}
+                                                <div class="text-danger small">{{ eye_form.family_history.errors }}</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Social history</label>
+                                                {{ eye_form.social_history }}
+                                                <div class="text-danger small">{{ eye_form.social_history.errors }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-va">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Visual Acuity</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Record OD and OS carefully. Start with unaided vision, then pinhole,
+                                                with-glasses vision, near vision, and best corrected vision.
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th></th>
+                                                        <th>OD</th>
+                                                        <th>OS</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Unaided distance VA</td>
+                                                        <td>{{ eye_form.unaided_va_od }}</td>
+                                                        <td>{{ eye_form.unaided_va_os }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Pinhole VA</td>
+                                                        <td>{{ eye_form.pinhole_va_od }}</td>
+                                                        <td>{{ eye_form.pinhole_va_os }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>With glasses VA</td>
+                                                        <td>{{ eye_form.with_glasses_va_od }}</td>
+                                                        <td>{{ eye_form.with_glasses_va_os }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Near vision</td>
+                                                        <td>{{ eye_form.near_va_od }}</td>
+                                                        <td>{{ eye_form.near_va_os }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Best corrected VA</td>
+                                                        <td>{{ eye_form.best_corrected_va_od }}</td>
+                                                        <td>{{ eye_form.best_corrected_va_os }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-refraction">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Refraction</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Enter auto-refraction first, then subjective sphere, cylinder, axis,
+                                                add power, and any final prescription notes.
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Auto refraction OD</label>
+                                                {{ eye_form.auto_refraction_od }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Auto refraction OS</label>
+                                                {{ eye_form.auto_refraction_os }}
+                                            </div>
+
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Sphere OD</label>
+                                                {{ eye_form.subjective_sphere_od }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Cyl OD</label>
+                                                {{ eye_form.subjective_cyl_od }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Axis OD</label>
+                                                {{ eye_form.subjective_axis_od }}
+                                            </div>
+
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Sphere OS</label>
+                                                {{ eye_form.subjective_sphere_os }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Cyl OS</label>
+                                                {{ eye_form.subjective_cyl_os }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label small">Axis OS</label>
+                                                {{ eye_form.subjective_axis_os }}
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <label class="form-label small">Add power</label>
+                                                {{ eye_form.add_power }}
+                                            </div>
+                                            <div class="col-md-9">
+                                                <label class="form-label small">Final Rx notes</label>
+                                                {{ eye_form.final_rx_notes }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-iop">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Intraocular Pressure</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Record OD and OS pressure and indicate the tonometry method used.
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-3">
+                                                <label class="form-label small">IOP OD</label>
+                                                {{ eye_form.iop_od }}
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small">IOP OS</label>
+                                                {{ eye_form.iop_os }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Method</label>
+                                                {{ eye_form.iop_method }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-ocular">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Ocular Examination</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Assess each structure systematically for both eyes, then add slit lamp
+                                                and posterior segment notes where needed.
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Structure</th>
+                                                        <th>OD</th>
+                                                        <th>OS</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td>Eyelid</td><td>{{ eye_form.eyelid_od }}</td><td>{{ eye_form.eyelid_os }}</td></tr>
+                                                    <tr><td>Conjunctiva</td><td>{{ eye_form.conjunctiva_od }}</td><td>{{ eye_form.conjunctiva_os }}</td></tr>
+                                                    <tr><td>Cornea</td><td>{{ eye_form.cornea_od }}</td><td>{{ eye_form.cornea_os }}</td></tr>
+                                                    <tr><td>Anterior chamber</td><td>{{ eye_form.ac_od }}</td><td>{{ eye_form.ac_os }}</td></tr>
+                                                    <tr><td>Pupil</td><td>{{ eye_form.pupil_od }}</td><td>{{ eye_form.pupil_os }}</td></tr>
+                                                    <tr><td>Iris</td><td>{{ eye_form.iris_od }}</td><td>{{ eye_form.iris_os }}</td></tr>
+                                                    <tr><td>Lens</td><td>{{ eye_form.lens_od }}</td><td>{{ eye_form.lens_os }}</td></tr>
+                                                    <tr><td>Vitreous</td><td>{{ eye_form.vitreous_od }}</td><td>{{ eye_form.vitreous_os }}</td></tr>
+                                                    <tr><td>Fundus / Retina</td><td>{{ eye_form.fundus_od }}</td><td>{{ eye_form.fundus_os }}</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div class="row g-3 mt-1">
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Slit lamp notes</label>
+                                                {{ eye_form.slit_lamp_notes }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Posterior segment notes</label>
+                                                {{ eye_form.posterior_segment_notes }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-investigations">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Investigations</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Tick only investigations that are clinically needed and summarize the reason
+                                                or expected result in the notes box.
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_oct }} <label class="form-check-label small">OCT</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_b_scan }} <label class="form-check-label small">B-scan</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_visual_field }} <label class="form-check-label small">Visual field</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_fundus_photo }} <label class="form-check-label small">Fundus photo</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_topography }} <label class="form-check-label small">Topography</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_pachymetry }} <label class="form-check-label small">Pachymetry</label></div></div>
+                                            <div class="col-md-3"><div class="form-check">{{ eye_form.need_blood_sugar }} <label class="form-check-label small">Blood sugar</label></div></div>
+
+                                            <div class="col-12">
+                                                <label class="form-label small">Investigation notes</label>
+                                                {{ eye_form.investigation_notes }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="eye-pane" id="eye-diagnosis">
+                                <div class="card eye-section-card mb-3">
+                                    <div class="card-body">
+                                        <div class="eye-section-title">Diagnosis & Management</div>
+                                        <div class="eye-guide mb-3">
+                                            <div class="small">
+                                                Finalize the main diagnosis, secondary diagnosis, management plan,
+                                                review date, referral, and key management instructions.
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Primary diagnosis</label>
+                                                {{ eye_form.primary_diagnosis }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">Secondary diagnosis</label>
+                                                {{ eye_form.secondary_diagnosis }}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Management plan</label>
+                                                {{ eye_form.management_plan }}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Review date</label>
+                                                {{ eye_form.review_date }}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small">Referred to</label>
+                                                {{ eye_form.referred_to }}
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label small">Management notes</label>
+                                                {{ eye_form.management_notes }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning small shadow-sm mb-3">
+                                <i class="fa-solid fa-lock me-1"></i>
+                                You can manage the basic visit details, but you do not have permission to access the
+                                <strong>Eye Clinic Examination</strong> section.
+                            </div>
+                        {% endif %}
+
+                        <div class="eye-sticky-actions d-flex justify-content-end gap-2">
+                            <a href="{% url 'web:opd_visit_list' %}" class="btn btn-outline-secondary btn-sm">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                {% if mode == "create" %}
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save visit
+                                {% else %}
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Update visit
+                                {% endif %}
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll(".eye-tab-btn");
+            const panes = document.querySelectorAll(".eye-pane");
+
+            function openPane(targetId) {
+                buttons.forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.target === targetId);
+                });
+
+                panes.forEach(pane => {
+                    pane.classList.toggle("active", pane.id === targetId);
+                });
+            }
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    openPane(this.dataset.target);
+                });
+            });
+
+            const paneOrder = [
+                "eye-history",
+                "eye-va",
+                "eye-refraction",
+                "eye-iop",
+                "eye-ocular",
+                "eye-investigations",
+                "eye-diagnosis"
+            ];
+
+            let firstErrorPane = null;
+
+            paneOrder.forEach(function (paneId) {
+                const pane = document.getElementById(paneId);
+                if (!pane || firstErrorPane) return;
+
+                const hasErrors =
+                    pane.querySelector(".errorlist") ||
+                    pane.querySelector(".text-danger") ||
+                    pane.querySelector(".is-invalid");
+
+                if (hasErrors && pane.textContent.replace(/\s+/g, "").length > 0) {
+                    firstErrorPane = paneId;
+                }
+            });
+
+            openPane(firstErrorPane || "eye-history");
+        })();
+    </script>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% comment %} {% extends "web/base.html" %}
+
+{% block title %}
+    {% if mode == "create" %}Register OPD Visit | AMANI IOC HMS{% else %}Edit OPD Visit | AMANI IOC HMS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <style>
+        .eye-nav-wrap {
+            background: linear-gradient(135deg, #f8fbff 0%, #eef7ff 100%);
+            border: 1px solid #d9e9ff;
+            border-radius: 1.1rem;
+            padding: 1rem;
+        }
+
+        .eye-nav-scroll {
+            overflow-x: auto;
+            padding-bottom: .2rem;
+        }
+
+        .eye-nav {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: nowrap;
+            min-width: max-content;
+        }
+
+        .eye-tab-btn {
+            border: 1px solid #cfe2ff;
+            background: #ffffff;
+            color: #184a8b;
+            border-radius: 999px;
+            padding: .8rem 1rem;
+            font-size: .88rem;
+            font-weight: 600;
+            line-height: 1.15;
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            transition: all .2s ease;
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.05);
+            white-space: nowrap;
+        }
+
+        .eye-tab-btn:hover {
+            background: #f3f8ff;
+            border-color: #9fc5fe;
+            color: #0f3c79;
+            transform: translateY(-1px);
+        }
+
+        .eye-tab-btn.active {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+            color: #fff;
+            border-color: #0d6efd;
+            box-shadow: 0 10px 24px rgba(13, 110, 253, 0.22);
+        }
+
+        .eye-tab-btn .tab-index {
+            width: 1.55rem;
+            height: 1.55rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem;
+            font-weight: 700;
+            background: rgba(13, 110, 253, 0.10);
+            color: inherit;
+            flex-shrink: 0;
+        }
+
+        .eye-tab-btn.active .tab-index {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .eye-guide {
+            border: 1px dashed #b6d4fe;
+            background: #f8fbff;
+            border-radius: .95rem;
+            padding: .9rem 1rem;
+        }
+
+        .eye-pane {
+            display: none;
+            animation: fadeTab .18s ease-in-out;
+        }
+
+        .eye-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeTab {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .eye-section-card {
+            border: 1px solid #e9eef5;
+            border-radius: 1rem;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .eye-section-title {
+            font-size: .78rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6c757d;
+            margin-bottom: .9rem;
+            font-weight: 700;
+        }
+
+        .eye-mini-note {
+            font-size: .8rem;
+            color: #6c757d;
+        }
+
+        .eye-sticky-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid #e9ecef;
+            padding-top: .9rem;
+            margin-top: 1.25rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .eye-tab-btn {
+                padding: .72rem .9rem;
+                font-size: .83rem;
+            }
+        }
+    </style>
+
+    {% if not perms.web.visit_register %}
+        <div class="alert alert-danger small shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Access denied. You don’t have permission to register or edit OPD visits.
+        </div>
+    {% else %}
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11 col-xxl-10">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        {% if mode == "create" %}
+                            New OPD Visit – {{ clinic.name }}
+                        {% else %}
+                            Edit OPD Visit – {{ clinic.name }}
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Record outpatient visit details and eye-clinic findings in guided sections.
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0">
+                    {% if perms.web.opd_visit_list %}
+                        <a href="{% url 'web:opd_visit_list' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to visits
+                        </a>
+                    {% else %}
+                        <a href="#" class="btn btn-sm btn-outline-secondary disabled"
+                           tabindex="-1" aria-disabled="true"
+                           title="No permission to view OPD visit list">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to visits
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% if eye_form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ eye_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- BASIC VISIT INFO -->
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.patient.id_for_label }}">Patient</label>
+                                {{ form.patient }}
+                                <div class="text-danger small">{{ form.patient.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.visit_date.id_for_label }}">Visit date</label>
+                                {{ form.visit_date }}
+                                <div class="text-danger small">{{ form.visit_date.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.arrival_time.id_for_label }}">Arrival time</label>
+                                {{ form.arrival_time }}
+                                <div class="text-danger small">{{ form.arrival_time.errors }}</div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label small" for="{{ form.status.id_for_label }}">Status</label>
+                                {{ form.status }}
+                                <div class="text-danger small">{{ form.status.errors }}</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small" for="{{ form.chief_complaint.id_for_label }}">Chief complaint</label>
+                                {{ form.chief_complaint }}
+                                <div class="text-danger small">{{ form.chief_complaint.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check mt-4">
+                                    {{ form.is_emergency }}
+                                    <label class="form-check-label small" for="{{ form.is_emergency.id_for_label }}">
+                                        Emergency case
+                                    </label>
+                                    <div class="text-danger small">{{ form.is_emergency.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.triage_nurse.id_for_label }}">Triage nurse</label>
+                                {{ form.triage_nurse }}
+                                <div class="text-danger small">{{ form.triage_nurse.errors }}</div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label small" for="{{ form.doctor.id_for_label }}">Doctor</label>
+                                {{ form.doctor }}
+                                <div class="text-danger small">{{ form.doctor.errors }}</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small" for="{{ form.consultation_amount.id_for_label }}">Consultation amount</label>
+                                {{ form.consultation_amount }}
+                                <div class="form-text small text-muted">
+                                    Default comes from clinic, you can adjust per visit.
+                                </div>
+                                <div class="text-danger small">{{ form.consultation_amount.errors }}</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small" for="{{ form.diagnosis_summary.id_for_label }}">Diagnosis summary</label>
+                                {{ form.diagnosis_summary }}
+                                <div class="text-danger small">{{ form.diagnosis_summary.errors }}</div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label small" for="{{ form.clinical_notes.id_for_label }}">Clinical notes</label>
+                                {{ form.clinical_notes }}
+                                <div class="text-danger small">{{ form.clinical_notes.errors }}</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="eye-nav-wrap mb-3">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-3">
+                                <div>
+                                    <h6 class="text-uppercase text-muted small mb-1">
+                                        <i class="fa-solid fa-eye me-1"></i> Eye Clinic Examination
+                                    </h6>
+                                    <div class="text-muted small">
+                                        Use the section buttons below to open one clinical group at a time.
+                                    </div>
+                                </div>
+                                <span class="badge bg-white text-muted border px-3 py-2">Ophthalmology template</span>
+                            </div>
+
+                            <div class="eye-guide mb-3">
+                                <div class="small">
+                                    <strong>Guide:</strong> Click a section button to open that part of the examination.
+                                    Only one section is shown at a time to keep the page clean and easier to use.
+                                </div>
+                            </div>
+
+                            <div class="eye-nav-scroll">
+                                <div class="eye-nav" id="eyeSectionTabs">
+                                    <button type="button" class="eye-tab-btn active" data-target="eye-history">
+                                        <span class="tab-index">1</span>
+                                        <span><i class="fa-solid fa-notes-medical me-1"></i> History</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-va">
+                                        <span class="tab-index">2</span>
+                                        <span><i class="fa-solid fa-eye me-1"></i> Visual Acuity</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-refraction">
+                                        <span class="tab-index">3</span>
+                                        <span><i class="fa-solid fa-glasses me-1"></i> Refraction</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-iop">
+                                        <span class="tab-index">4</span>
+                                        <span><i class="fa-solid fa-gauge-high me-1"></i> IOP</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-ocular">
+                                        <span class="tab-index">5</span>
+                                        <span><i class="fa-solid fa-magnifying-glass me-1"></i> Ocular Exam</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-investigations">
+                                        <span class="tab-index">6</span>
+                                        <span><i class="fa-solid fa-microscope me-1"></i> Investigations</span>
+                                    </button>
+
+                                    <button type="button" class="eye-tab-btn" data-target="eye-diagnosis">
+                                        <span class="tab-index">7</span>
+                                        <span><i class="fa-solid fa-stethoscope me-1"></i> Diagnosis & Plan</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HISTORY -->
+                        <div class="eye-pane active" id="eye-history">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">History</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small">History of present illness</label>
+                                            {{ eye_form.history_present_illness }}
+                                            <div class="text-danger small">{{ eye_form.history_present_illness.errors }}</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Ocular history</label>
+                                            {{ eye_form.ocular_history }}
+                                            <div class="text-danger small">{{ eye_form.ocular_history.errors }}</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Medical history</label>
+                                            {{ eye_form.medical_history }}
+                                            <div class="text-danger small">{{ eye_form.medical_history.errors }}</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Medication history</label>
+                                            {{ eye_form.medication_history }}
+                                            <div class="text-danger small">{{ eye_form.medication_history.errors }}</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Allergy history</label>
+                                            {{ eye_form.allergy_history }}
+                                            <div class="text-danger small">{{ eye_form.allergy_history.errors }}</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Family history</label>
+                                            {{ eye_form.family_history }}
+                                            <div class="text-danger small">{{ eye_form.family_history.errors }}</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Social history</label>
+                                            {{ eye_form.social_history }}
+                                            <div class="text-danger small">{{ eye_form.social_history.errors }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL ACUITY -->
+                        <div class="eye-pane" id="eye-va">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Visual Acuity</div>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th></th>
+                                                    <th>OD</th>
+                                                    <th>OS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Unaided distance VA</td>
+                                                    <td>{{ eye_form.unaided_va_od }}</td>
+                                                    <td>{{ eye_form.unaided_va_os }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Pinhole VA</td>
+                                                    <td>{{ eye_form.pinhole_va_od }}</td>
+                                                    <td>{{ eye_form.pinhole_va_os }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>With glasses VA</td>
+                                                    <td>{{ eye_form.with_glasses_va_od }}</td>
+                                                    <td>{{ eye_form.with_glasses_va_os }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Near vision</td>
+                                                    <td>{{ eye_form.near_va_od }}</td>
+                                                    <td>{{ eye_form.near_va_os }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Best corrected VA</td>
+                                                    <td>{{ eye_form.best_corrected_va_od }}</td>
+                                                    <td>{{ eye_form.best_corrected_va_os }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="eye-mini-note">
+                                        Record OD and OS carefully before moving to refraction.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- REFRACTION -->
+                        <div class="eye-pane" id="eye-refraction">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Refraction</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Auto refraction OD</label>
+                                            {{ eye_form.auto_refraction_od }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Auto refraction OS</label>
+                                            {{ eye_form.auto_refraction_os }}
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Sphere OD</label>
+                                            {{ eye_form.subjective_sphere_od }}
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Cyl OD</label>
+                                            {{ eye_form.subjective_cyl_od }}
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Axis OD</label>
+                                            {{ eye_form.subjective_axis_od }}
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Sphere OS</label>
+                                            {{ eye_form.subjective_sphere_os }}
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Cyl OS</label>
+                                            {{ eye_form.subjective_cyl_os }}
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Axis OS</label>
+                                            {{ eye_form.subjective_axis_os }}
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="form-label small">Add power</label>
+                                            {{ eye_form.add_power }}
+                                        </div>
+                                        <div class="col-md-9">
+                                            <label class="form-label small">Final Rx notes</label>
+                                            {{ eye_form.final_rx_notes }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- IOP -->
+                        <div class="eye-pane" id="eye-iop">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Intraocular Pressure</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label small">IOP OD</label>
+                                            {{ eye_form.iop_od }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small">IOP OS</label>
+                                            {{ eye_form.iop_os }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Method</label>
+                                            {{ eye_form.iop_method }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OCULAR EXAM -->
+                        <div class="eye-pane" id="eye-ocular">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Ocular Examination</div>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Structure</th>
+                                                    <th>OD</th>
+                                                    <th>OS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>Eyelid</td><td>{{ eye_form.eyelid_od }}</td><td>{{ eye_form.eyelid_os }}</td></tr>
+                                                <tr><td>Conjunctiva</td><td>{{ eye_form.conjunctiva_od }}</td><td>{{ eye_form.conjunctiva_os }}</td></tr>
+                                                <tr><td>Cornea</td><td>{{ eye_form.cornea_od }}</td><td>{{ eye_form.cornea_os }}</td></tr>
+                                                <tr><td>Anterior chamber</td><td>{{ eye_form.ac_od }}</td><td>{{ eye_form.ac_os }}</td></tr>
+                                                <tr><td>Pupil</td><td>{{ eye_form.pupil_od }}</td><td>{{ eye_form.pupil_os }}</td></tr>
+                                                <tr><td>Iris</td><td>{{ eye_form.iris_od }}</td><td>{{ eye_form.iris_os }}</td></tr>
+                                                <tr><td>Lens</td><td>{{ eye_form.lens_od }}</td><td>{{ eye_form.lens_os }}</td></tr>
+                                                <tr><td>Vitreous</td><td>{{ eye_form.vitreous_od }}</td><td>{{ eye_form.vitreous_os }}</td></tr>
+                                                <tr><td>Fundus / Retina</td><td>{{ eye_form.fundus_od }}</td><td>{{ eye_form.fundus_os }}</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row g-3 mt-1">
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Slit lamp notes</label>
+                                            {{ eye_form.slit_lamp_notes }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Posterior segment notes</label>
+                                            {{ eye_form.posterior_segment_notes }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- INVESTIGATIONS -->
+                        <div class="eye-pane" id="eye-investigations">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Investigations</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_oct }} <label class="form-check-label small">OCT</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_b_scan }} <label class="form-check-label small">B-scan</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_visual_field }} <label class="form-check-label small">Visual field</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_fundus_photo }} <label class="form-check-label small">Fundus photo</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_topography }} <label class="form-check-label small">Topography</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_pachymetry }} <label class="form-check-label small">Pachymetry</label></div></div>
+                                        <div class="col-md-3"><div class="form-check">{{ eye_form.need_blood_sugar }} <label class="form-check-label small">Blood sugar</label></div></div>
+
+                                        <div class="col-12">
+                                            <label class="form-label small">Investigation notes</label>
+                                            {{ eye_form.investigation_notes }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DIAGNOSIS & PLAN -->
+                        <div class="eye-pane" id="eye-diagnosis">
+                            <div class="card eye-section-card mb-3">
+                                <div class="card-body">
+                                    <div class="eye-section-title">Diagnosis & Management</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Primary diagnosis</label>
+                                            {{ eye_form.primary_diagnosis }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Secondary diagnosis</label>
+                                            {{ eye_form.secondary_diagnosis }}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Management plan</label>
+                                            {{ eye_form.management_plan }}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Review date</label>
+                                            {{ eye_form.review_date }}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small">Referred to</label>
+                                            {{ eye_form.referred_to }}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small">Management notes</label>
+                                            {{ eye_form.management_notes }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="eye-sticky-actions d-flex justify-content-end gap-2">
+                            <a href="{% url 'web:opd_visit_list' %}" class="btn btn-outline-secondary btn-sm">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                {% if mode == "create" %}
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save visit
+                                {% else %}
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Update visit
+                                {% endif %}
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll(".eye-tab-btn");
+            const panes = document.querySelectorAll(".eye-pane");
+
+            function openPane(targetId) {
+                buttons.forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.target === targetId);
+                });
+
+                panes.forEach(pane => {
+                    pane.classList.toggle("active", pane.id === targetId);
+                });
+            }
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    openPane(this.dataset.target);
+                });
+            });
+
+            const paneOrder = [
+                "eye-history",
+                "eye-va",
+                "eye-refraction",
+                "eye-iop",
+                "eye-ocular",
+                "eye-investigations",
+                "eye-diagnosis"
+            ];
+
+            let firstErrorPane = null;
+
+            paneOrder.forEach(function (paneId) {
+                const pane = document.getElementById(paneId);
+                if (!pane || firstErrorPane) return;
+
+                const hasErrors =
+                    pane.querySelector(".errorlist") ||
+                    pane.querySelector(".text-danger") ||
+                    pane.querySelector(".is-invalid");
+
+                if (hasErrors && pane.textContent.replace(/\s+/g, "").length > 0) {
+                    firstErrorPane = paneId;
+                }
+            });
+
+            openPane(firstErrorPane || "eye-history");
+        })();
+    </script>
+
+    {% endif %}
+</div>
+{% endblock %} {% endcomment %}

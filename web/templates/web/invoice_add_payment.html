@@ -1,0 +1,111 @@
+{% extends "web/base.html" %}
+
+{% block title %}Record Payment – Invoice #{{ invoice.id }} | AMANI IOC HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-7">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                <div>
+                    <h1 class="page-title mb-1">
+                        Record Payment – Invoice
+                        {% if invoice.invoice_number %}
+                            #{{ invoice.invoice_number }}
+                        {% else %}
+                            #{{ invoice.id }}
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                        Patient: {{ invoice.patient }} · Total: {{ invoice.total_amount|floatformat:0 }}
+                        · Paid: {{ invoice.amount_paid|floatformat:0 }}
+                        · Balance:
+                        {% if invoice.balance <= 0 %}
+                            <span class="text-success">{{ invoice.balance|floatformat:0 }}</span>
+                        {% else %}
+                            <span class="text-danger">{{ invoice.balance|floatformat:0 }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0 d-flex gap-2">
+                    <a href="{% url 'web:invoice_detail' invoice.pk %}"
+                       class="btn btn-sm btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to invoice
+                    </a>
+                </div>
+            </div>
+
+            {# ===== PERMISSION GATE ===== #}
+            {% if not perms.web.payment_create %}
+                <div class="alert alert-warning small mb-0">
+                    You don't have permission to record payments.
+                </div>
+            {% else %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger small">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small">Amount</label>
+                                    {{ form.amount }}
+                                    <div class="text-danger small">{{ form.amount.errors }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small">Payment method</label>
+                                    {{ form.method }}
+                                    <div class="text-danger small">{{ form.method.errors }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small">Payment date &amp; time</label>
+                                    {{ form.payment_date }}
+                                    <div class="text-danger small">{{ form.payment_date.errors }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small">Reference</label>
+                                    {{ form.reference }}
+                                    <div class="text-danger small">{{ form.reference.errors }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small">Notes</label>
+                                    {{ form.notes }}
+                                    <div class="text-danger small">{{ form.notes.errors }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a href="{% url 'web:invoice_detail' invoice.pk %}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Save payment
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
